@@ -4,7 +4,10 @@
     "name": "Snake",
     "tagline": "Grow the snake, dodge your tail.",
     "icon": "🐍",
-    "accent": ["#0ea5e9", "#6366f1"],
+    "accent": [
+      "#0ea5e9",
+      "#6366f1"
+    ],
     "status": "ready",
     "devPort": 4173,
     "difficulty": "Easy",
@@ -15,7 +18,10 @@
     "name": "Tetris",
     "tagline": "Stack falling blocks, clear lines.",
     "icon": "🧱",
-    "accent": ["#f59e0b", "#ef4444"],
+    "accent": [
+      "#f59e0b",
+      "#ef4444"
+    ],
     "status": "ready",
     "devPort": 4174,
     "difficulty": "Medium",
@@ -26,7 +32,10 @@
     "name": "Breakout",
     "tagline": "Bounce the ball, smash the bricks.",
     "icon": "🧱",
-    "accent": ["#ec4899", "#8b5cf6"],
+    "accent": [
+      "#ec4899",
+      "#8b5cf6"
+    ],
     "status": "ready",
     "devPort": 4175,
     "difficulty": "Easy",
@@ -37,7 +46,10 @@
     "name": "Pong",
     "tagline": "Classic paddle duel vs the computer.",
     "icon": "🏓",
-    "accent": ["#10b981", "#0ea5e9"],
+    "accent": [
+      "#10b981",
+      "#0ea5e9"
+    ],
     "status": "ready",
     "devPort": 4176,
     "difficulty": "Easy",
@@ -48,7 +60,10 @@
     "name": "Flappy",
     "tagline": "One tap to flap through the gaps.",
     "icon": "🐤",
-    "accent": ["#fbbf24", "#f97316"],
+    "accent": [
+      "#fbbf24",
+      "#f97316"
+    ],
     "status": "ready",
     "devPort": 4177,
     "difficulty": "Easy",
@@ -59,7 +74,10 @@
     "name": "2048",
     "tagline": "Swipe to merge tiles up to 2048.",
     "icon": "🔢",
-    "accent": ["#f472b6", "#fb7185"],
+    "accent": [
+      "#f472b6",
+      "#fb7185"
+    ],
     "status": "ready",
     "devPort": 4178,
     "difficulty": "Medium",
@@ -70,7 +88,10 @@
     "name": "Minesweeper",
     "tagline": "Clear the field, flag the mines.",
     "icon": "💣",
-    "accent": ["#64748b", "#0f172a"],
+    "accent": [
+      "#64748b",
+      "#0f172a"
+    ],
     "status": "ready",
     "devPort": 4179,
     "difficulty": "Medium",
@@ -81,7 +102,10 @@
     "name": "Memory Match",
     "tagline": "Flip cards, find the matching pairs.",
     "icon": "🃏",
-    "accent": ["#22d3ee", "#3b82f6"],
+    "accent": [
+      "#22d3ee",
+      "#3b82f6"
+    ],
     "status": "ready",
     "devPort": 4180,
     "difficulty": "Easy",
@@ -92,7 +116,10 @@
     "name": "Whack-a-Mole",
     "tagline": "Tap the moles before they hide.",
     "icon": "🔨",
-    "accent": ["#a3e635", "#22c55e"],
+    "accent": [
+      "#a3e635",
+      "#22c55e"
+    ],
     "status": "ready",
     "devPort": 4181,
     "difficulty": "Easy",
@@ -103,7 +130,10 @@
     "name": "Space Invaders",
     "tagline": "Shoot down the descending waves.",
     "icon": "👾",
-    "accent": ["#8b5cf6", "#6366f1"],
+    "accent": [
+      "#8b5cf6",
+      "#6366f1"
+    ],
     "status": "ready",
     "devPort": 4182,
     "difficulty": "Medium",
@@ -114,7 +144,10 @@
     "name": "Simon",
     "tagline": "Repeat the sequence — or play Simon Says.",
     "icon": "🎵",
-    "accent": ["#f43f5e", "#ec4899"],
+    "accent": [
+      "#f43f5e",
+      "#ec4899"
+    ],
     "status": "ready",
     "devPort": 4183,
     "difficulty": "Easy",
@@ -125,7 +158,10 @@
     "name": "Asteroids",
     "tagline": "Rotate, thrust, blast the rocks.",
     "icon": "🚀",
-    "accent": ["#0ea5e9", "#14b8a6"],
+    "accent": [
+      "#0ea5e9",
+      "#14b8a6"
+    ],
     "status": "ready",
     "devPort": 4184,
     "difficulty": "Hard",
@@ -136,7 +172,10 @@
     "name": "Avengers Endgame",
     "tagline": "Pick a hero, storm Titan, take down Thanos.",
     "icon": "🦸",
-    "accent": ["#7c3aed", "#f59e0b"],
+    "accent": [
+      "#7c3aed",
+      "#f59e0b"
+    ],
     "status": "ready",
     "devPort": 4185,
     "difficulty": "Hard",
@@ -147,7 +186,10 @@
     "name": "FIFA 10",
     "tagline": "Dribble, shoot, beat the keeper to win.",
     "icon": "⚽",
-    "accent": ["#22c55e", "#16a34a"],
+    "accent": [
+      "#22c55e",
+      "#16a34a"
+    ],
     "status": "ready",
     "devPort": 4186,
     "difficulty": "Hard",
@@ -158,7 +200,10 @@
     "name": "Rivals 2",
     "tagline": "Build an avatar, unlock guns, duel the Rival Bot.",
     "icon": "🔫",
-    "accent": ["#ef4444", "#f59e0b"],
+    "accent": [
+      "#ef4444",
+      "#f59e0b"
+    ],
     "status": "ready",
     "devPort": 4187,
     "difficulty": "Hard",
@@ -169,7 +214,10 @@
     "name": "Minecraft from KMM",
     "tagline": "Mine, build, blow up TNT, sleep till dawn.",
     "icon": "⛏️",
-    "accent": ["#5d9e3f", "#6fdedb"],
+    "accent": [
+      "#5d9e3f",
+      "#6fdedb"
+    ],
     "status": "ready",
     "devPort": 4188,
     "difficulty": "Hard",
@@ -180,7 +228,10 @@
     "name": "Aventura Locura",
     "tagline": "Gira, salta y rompe cajas. ¡Atrapa a Norberto!",
     "icon": "🦊",
-    "accent": ["#f97316", "#16a34a"],
+    "accent": [
+      "#f97316",
+      "#16a34a"
+    ],
     "status": "ready",
     "devPort": 4194,
     "difficulty": "Hard",
@@ -191,7 +242,10 @@
     "name": "Tag con Kamyar",
     "tagline": "Corre por muchos mundos, salta y huye de Norberto.",
     "icon": "🏃",
-    "accent": ["#06b6d4", "#7c3aed"],
+    "accent": [
+      "#06b6d4",
+      "#7c3aed"
+    ],
     "status": "ready",
     "devPort": 4195,
     "difficulty": "Medium",
@@ -202,7 +256,10 @@
     "name": "Infinite Craft from KMM",
     "tagline": "Mezcla de todo. Hasta lo imposible.",
     "icon": "♾️",
-    "accent": ["#a855f7", "#ec4899"],
+    "accent": [
+      "#a855f7",
+      "#ec4899"
+    ],
     "status": "ready",
     "devPort": 4197,
     "difficulty": "Medium",
@@ -214,7 +271,10 @@
     "tagline": "Los clásicos de PlayStation 2: Gran Turismo, GTA y más.",
     "icon": "🎮",
     "art": "ps2",
-    "accent": ["#1e6fff", "#00d0ff"],
+    "accent": [
+      "#1e6fff",
+      "#00d0ff"
+    ],
     "status": "ready",
     "devPort": 4201,
     "folder": "PS2Arcade",
@@ -227,7 +287,10 @@
     "tagline": "La era PlayStation 3: Gran Turismo, Uncharted y FIFA.",
     "icon": "🕹️",
     "art": "ps3",
-    "accent": ["#0ea5e9", "#67e8f9"],
+    "accent": [
+      "#0ea5e9",
+      "#67e8f9"
+    ],
     "status": "ready",
     "devPort": 4202,
     "folder": "PS3Arcade",
@@ -239,7 +302,10 @@
     "name": "Gran Turismo 4",
     "tagline": "Conduce y adelanta para ganar la carrera.",
     "icon": "🏁",
-    "accent": ["#1e6fff", "#00d0ff"],
+    "accent": [
+      "#1e6fff",
+      "#00d0ff"
+    ],
     "status": "ready",
     "devPort": 4199,
     "folder": "GranTurismo4",
@@ -250,7 +316,10 @@
     "name": "Gran Turismo 6",
     "tagline": "Carreras de la era PlayStation 3.",
     "icon": "🏁",
-    "accent": ["#0ea5e9", "#67e8f9"],
+    "accent": [
+      "#0ea5e9",
+      "#67e8f9"
+    ],
     "status": "ready",
     "devPort": 4200,
     "folder": "GranTurismo6",
@@ -261,7 +330,10 @@
     "name": "Gran Turismo 3",
     "tagline": "Carreras 3D de la era PlayStation 2.",
     "icon": "🏎️",
-    "accent": ["#f97316", "#fbbf24"],
+    "accent": [
+      "#f97316",
+      "#fbbf24"
+    ],
     "status": "ready",
     "devPort": 4203,
     "folder": "GranTurismo3",
@@ -272,7 +344,10 @@
     "name": "Gran Turismo 5",
     "tagline": "Carreras 3D de la era PlayStation 3.",
     "icon": "🏎️",
-    "accent": ["#3b82f6", "#60a5fa"],
+    "accent": [
+      "#3b82f6",
+      "#60a5fa"
+    ],
     "status": "ready",
     "devPort": 4206,
     "folder": "GranTurismo5",
@@ -283,7 +358,10 @@
     "name": "GTA: San Andreas",
     "tagline": "Conduce por la ciudad y completa misiones.",
     "icon": "🌆",
-    "accent": ["#f59e0b", "#16a34a"],
+    "accent": [
+      "#f59e0b",
+      "#16a34a"
+    ],
     "status": "ready",
     "devPort": 4204,
     "folder": "GtaSanAndreas",
@@ -294,7 +372,10 @@
     "name": "Uncharted",
     "tagline": "Salta entre plataformas y busca el tesoro.",
     "icon": "🗺️",
-    "accent": ["#c2803a", "#f0c060"],
+    "accent": [
+      "#c2803a",
+      "#f0c060"
+    ],
     "status": "ready",
     "devPort": 4207,
     "folder": "Uncharted",
@@ -305,7 +386,10 @@
     "name": "FIFA 2004",
     "tagline": "Regatea, chuta y marca goles en 3D.",
     "icon": "⚽",
-    "accent": ["#1e9e4a", "#8bd450"],
+    "accent": [
+      "#1e9e4a",
+      "#8bd450"
+    ],
     "status": "ready",
     "devPort": 4205,
     "folder": "Fifa2004",
@@ -316,7 +400,10 @@
     "name": "FIFA 2006",
     "tagline": "Regatea, chuta y marca goles en 3D.",
     "icon": "⚽",
-    "accent": ["#0ea5e9", "#38bdf8"],
+    "accent": [
+      "#0ea5e9",
+      "#38bdf8"
+    ],
     "status": "ready",
     "devPort": 4208,
     "folder": "Fifa2006",
@@ -327,7 +414,10 @@
     "name": "FIFA 2014",
     "tagline": "Regatea, chuta y marca goles en 3D.",
     "icon": "⚽",
-    "accent": ["#16a34a", "#4ade80"],
+    "accent": [
+      "#16a34a",
+      "#4ade80"
+    ],
     "status": "ready",
     "devPort": 4209,
     "folder": "Fifa2014",
@@ -338,78 +428,24 @@
     "name": "FIFA 2015",
     "tagline": "Regatea, chuta y marca goles en 3D.",
     "icon": "⚽",
-    "accent": ["#7c3aed", "#a78bfa"],
+    "accent": [
+      "#7c3aed",
+      "#a78bfa"
+    ],
     "status": "ready",
     "devPort": 4210,
     "folder": "Fifa2015",
     "kind": "console"
   },
   {
-    "id": "netflix",
-    "name": "Netflix por kamyar xd",
-    "tagline": "Cine y series sin parar. Crea tus propias pelis.",
-    "icon": "🎬",
-    "accent": ["#e50914", "#7f1d1d"],
-    "status": "ready",
-    "devPort": 4189,
-    "folder": "Netflix",
-    "kind": "app",
-    "category": "Streaming"
-  },
-  {
-    "id": "disney",
-    "name": "Disney+ por kamyar xd",
-    "tagline": "Magia, Marvel y Star Wars. Y crea tus pelis.",
-    "icon": "🏰",
-    "accent": ["#2aa9ff", "#0050c9"],
-    "status": "ready",
-    "devPort": 4190,
-    "folder": "DisneyPlus",
-    "kind": "app",
-    "category": "Streaming"
-  },
-  {
-    "id": "prime",
-    "name": "Amazon Prime por kamyar xd",
-    "tagline": "Series y peliculones. Crea tus propias pelis.",
-    "icon": "📦",
-    "accent": ["#1fb6ff", "#0a7ea4"],
-    "status": "ready",
-    "devPort": 4191,
-    "folder": "PrimeVideo",
-    "kind": "app",
-    "category": "Streaming"
-  },
-  {
-    "id": "hbo",
-    "name": "HBO Max por kamyar xd",
-    "tagline": "Las series de culto. Y crea tus propias pelis.",
-    "icon": "🐉",
-    "accent": ["#a855f7", "#4c1d95"],
-    "status": "ready",
-    "devPort": 4192,
-    "folder": "HboMax",
-    "kind": "app",
-    "category": "Streaming"
-  },
-  {
-    "id": "movistar",
-    "name": "Movistar+ por kamyar xd",
-    "tagline": "Cine, series y fútbol. Crea tus propias pelis.",
-    "icon": "📡",
-    "accent": ["#00a9e0", "#13c3a3"],
-    "status": "ready",
-    "devPort": 4193,
-    "folder": "MovistarPlus",
-    "kind": "app",
-    "category": "Streaming"
-  },
-  {
     "id": "spotify",
     "name": "Spotify por kamyar xd",
     "tagline": "Escucha, crea tu música con un toque y canta con autotune.",
     "icon": "🎧",
-    "accent": ["#1db954", "#0b3d24"],
+    "accent": [
+      "#1db954",
+      "#0b3d24"
+    ],
     "status": "ready",
     "devPort": 4196,
     "folder": "SpotifyKMM",
@@ -421,7 +457,10 @@
     "name": "Equipaciones por kamyar xd",
     "tagline": "Diseña la camiseta de tus equipos y selecciones favoritas.",
     "icon": "👕",
-    "accent": ["#22c55e", "#0ea5e9"],
+    "accent": [
+      "#22c55e",
+      "#0ea5e9"
+    ],
     "status": "ready",
     "devPort": 4198,
     "folder": "Equipaciones",
@@ -433,7 +472,10 @@
     "name": "Diario Teclado from KMM",
     "tagline": "Aprende a escribir con los 10 dedos, paso a paso.",
     "icon": "⌨️",
-    "accent": ["#6366f1", "#38bdf8"],
+    "accent": [
+      "#6366f1",
+      "#38bdf8"
+    ],
     "status": "ready",
     "devPort": 4211,
     "folder": "DiarioTeclado",
@@ -445,11 +487,429 @@
     "name": "Cocina del Mundo from KMM",
     "tagline": "Recetas de todo el mundo: Colombia, Irán, dulces y más.",
     "icon": "🍲",
-    "accent": ["#e0562d", "#f2a900"],
+    "accent": [
+      "#e0562d",
+      "#f2a900"
+    ],
     "status": "ready",
     "devPort": 5191,
     "folder": "CocinaMundo",
     "kind": "app",
     "category": "Cocina"
+  },
+  {
+    "id": "cartas",
+    "name": "Crazy Cards KMM",
+    "tagline": "Card game with wild modes — vs bots or a friend. Classic, Crazy, Duo, Flex.",
+    "icon": "🃏",
+    "accent": [
+      "#12603a",
+      "#ffd34d"
+    ],
+    "status": "ready",
+    "devPort": 5192,
+    "difficulty": "Easy",
+    "folder": "CartasLocas"
+  },
+  {
+    "id": "savedog",
+    "name": "Save the Dog KMM",
+    "tagline": "Draw walls to protect the dog from the bees! A draw-a-line puzzle.",
+    "icon": "🐶",
+    "accent": [
+      "#ef8f2c",
+      "#7cc23e"
+    ],
+    "status": "ready",
+    "devPort": 5193,
+    "difficulty": "Medium",
+    "folder": "SaveTheDog"
+  },
+  {
+    "id": "ideas",
+    "name": "Ideas KMM",
+    "tagline": "Suggest ways to make the arcade better — vote on ideas, auto-translated to your language.",
+    "icon": "💡",
+    "accent": [
+      "#f0b429",
+      "#d9a521"
+    ],
+    "status": "ready",
+    "devPort": 5198,
+    "folder": "Ideas",
+    "kind": "app",
+    "category": "Comunidad"
+  },
+  {
+    "id": "claude",
+    "name": "Claude from KMM",
+    "tagline": "Code with a free AI buddy — build apps and games from words, run them live, ask it to explain.",
+    "icon": "✨",
+    "accent": [
+      "#d97757",
+      "#e2b04a"
+    ],
+    "status": "ready",
+    "devPort": 5199,
+    "folder": "ClaudeKMM",
+    "kind": "app",
+    "category": "Aprender"
+  },
+  {
+    "id": "ajedrez",
+    "name": "Ajedrez KMM",
+    "tagline": "Chess with helpers: tap a piece to see its moves — capture squares show the points.",
+    "icon": "♟️",
+    "accent": [
+      "#f2c14e",
+      "#7c5cff"
+    ],
+    "status": "ready",
+    "devPort": 5196,
+    "difficulty": "Medium",
+    "folder": "Ajedrez"
+  },
+  {
+    "id": "cazapollos",
+    "name": "Hit the Chicken 2.0",
+    "tagline": "Aim across the sunset sky and shoot the flying birds! Rifle & shotgun, scope, power-ups and rounds — feathers puff, no mess.",
+    "icon": "🐔",
+    "accent": [
+      "#e0562d",
+      "#f2a900"
+    ],
+    "status": "ready",
+    "devPort": 5200,
+    "difficulty": "Medium",
+    "folder": "Cazapollos"
+  },
+  {
+    "id": "battleroyale",
+    "name": "Battle Royale KMM",
+    "tagline": "Drop in, grab loot, dodge the storm, build walls — be the last one standing! vs 23 bots.",
+    "icon": "🪂",
+    "accent": [
+      "#7c5cff",
+      "#5bd6ff"
+    ],
+    "status": "ready",
+    "devPort": 5201,
+    "difficulty": "Hard",
+    "folder": "BattleRoyale"
+  },
+  {
+    "id": "juntos",
+    "name": "Juntos KMM",
+    "tagline": "Two-player co-op! Use 2 controllers, press plates to open each other's doors, reach both flags.",
+    "icon": "🤝",
+    "accent": [
+      "#e05a5a",
+      "#3aa0ff"
+    ],
+    "status": "ready",
+    "devPort": 5202,
+    "difficulty": "Medium",
+    "folder": "Juntos"
+  },
+  {
+    "id": "comelon",
+    "name": "Comelón KMM",
+    "tagline": "Eat every dot in the maze, grab power candies to chomp the monsters! A maze-muncher.",
+    "icon": "😋",
+    "accent": [
+      "#35d07a",
+      "#ffcf4d"
+    ],
+    "status": "ready",
+    "devPort": 5203,
+    "difficulty": "Medium",
+    "folder": "Comelon"
+  },
+  {
+    "id": "motoloca",
+    "name": "Moto Loca KMM",
+    "tagline": "Pseudo-3D motorbike racing — lean through curves & hills, overtake rivals, 3 laps!",
+    "icon": "🏍️",
+    "accent": [
+      "#ff5a5a",
+      "#ffd23f"
+    ],
+    "status": "ready",
+    "devPort": 5204,
+    "difficulty": "Medium",
+    "folder": "MotoLoca"
+  },
+  {
+    "id": "swinghero",
+    "name": "Swing Hero KMM",
+    "tagline": "Swing across the city on webs, grab stars, don't hit the ground! A web-swinging hero.",
+    "icon": "🕸️",
+    "accent": [
+      "#20c6b8",
+      "#e8853a"
+    ],
+    "status": "ready",
+    "devPort": 5205,
+    "difficulty": "Medium",
+    "folder": "SwingHero"
+  },
+  {
+    "id": "nitro",
+    "name": "Nitro KMM",
+    "tagline": "Street racing at night — dodge traffic, hit the nitro, go as far as you can! 3 crashes and out.",
+    "icon": "🏎️",
+    "accent": [
+      "#ff5a2a",
+      "#ffd23f"
+    ],
+    "status": "ready",
+    "devPort": 5206,
+    "difficulty": "Medium",
+    "folder": "Nitro"
+  },
+  {
+    "id": "superperro",
+    "name": "Super Perro KMM",
+    "tagline": "Free-roam 3D world — run from the North Pole to the South Pole as a caped hero dog. Made in Unity 3D.",
+    "icon": "🐶",
+    "accent": [
+      "#4a7bff",
+      "#22c55e"
+    ],
+    "status": "ready",
+    "devPort": 5210,
+    "difficulty": "Easy",
+    "folder": "SuperPerro",
+    "buildUrl": "https://kmaram16.github.io/kamyar-games-3d/"
+  },
+  {
+    "id": "superperroapp",
+    "name": "Super Perro 3D",
+    "tagline": "The 3D dog world as an app — explore pole to pole, houses, park & pond. Opens the full Unity game.",
+    "icon": "🐕",
+    "accent": [
+      "#22c55e",
+      "#4a7bff"
+    ],
+    "status": "ready",
+    "devPort": 5211,
+    "folder": "SuperPerroApp",
+    "kind": "app",
+    "category": "3D",
+    "buildUrl": "https://kmaram16.github.io/kamyar-games-3d/"
+  },
+  {
+    "id": "kamyspikes",
+    "name": "Kamy Spikes",
+    "tagline": "¡Salta los pinchos al ritmo de la música! 5 niveles, modo infinito y crea y comparte tus propios niveles.",
+    "icon": "🔺",
+    "accent": [
+      "#facc15",
+      "#2563eb"
+    ],
+    "status": "ready",
+    "devPort": 5212,
+    "difficulty": "Hard",
+    "folder": "KamySpikes",
+    "kind": "game",
+    "category": "Ritmo"
+  },
+  {
+    "id": "pvpkmm",
+    "name": "PvP KMM",
+    "tagline": "Shooter en primera persona: salta del avión, coge suministros y gana en Battle Royale o duelos 1v1–4v4. Para PC.",
+    "icon": "🔫",
+    "accent": [
+      "#e8a33a",
+      "#2f4a35"
+    ],
+    "status": "ready",
+    "devPort": 5213,
+    "difficulty": "Hard",
+    "folder": "pvpkmm",
+    "kind": "game",
+    "category": "Shooter",
+    "buildUrl": "pvpkmm/"
+  },
+  {
+    "id": "itneedstwo",
+    "name": "It Needs Two KMM",
+    "tagline": "Juego cooperativo para 2: Kamyar y Mami contra Norberto. Pantalla dividida u online. Para PC.",
+    "icon": "🤝",
+    "accent": [
+      "#ec4899",
+      "#3b82f6"
+    ],
+    "status": "ready",
+    "devPort": 5214,
+    "difficulty": "Hard",
+    "folder": "itneedstwo",
+    "kind": "game",
+    "category": "Cooperativo",
+    "buildUrl": "itneedstwo/"
+  },
+  {
+    "id": "filmkmm",
+    "name": "Films",
+    "tagline": "Crea tus propias películas en 3D con voz, cámara y música, y míralas como en el cine. Para PC.",
+    "icon": "🎬",
+    "accent": [
+      "#e50914",
+      "#111827"
+    ],
+    "status": "ready",
+    "devPort": 5215,
+    "folder": "filmkmm",
+    "kind": "app",
+    "category": "Cine",
+    "buildUrl": "filmkmm/"
+  },
+  {
+    "id": "craftkmm",
+    "name": "Craft KMM",
+    "tagline": "Mundo infinito de bloques: construye, explora cuevas, aldeas y biomas. En el navegador.",
+    "icon": "⛏️",
+    "accent": [
+      "#22c55e",
+      "#854d0e"
+    ],
+    "status": "ready",
+    "devPort": 5216,
+    "difficulty": "Hard",
+    "folder": "craftkmm",
+    "kind": "game",
+    "category": "Construir",
+    "buildUrl": "https://kmaram16.github.io/craft-kmm/"
+  },
+  {
+    "id": "musickmm",
+    "name": "Music KMM",
+    "tagline": "Crea canciones: escribe la letra, elige melodía y canta con autotune.",
+    "icon": "🎤",
+    "accent": [
+      "#a855f7",
+      "#f59e0b"
+    ],
+    "status": "ready",
+    "devPort": 5217,
+    "folder": "musickmm",
+    "kind": "app",
+    "category": "Música",
+    "buildUrl": "https://kmaram16.github.io/music-kmm/"
+  },
+  {
+    "id": "kmmcars",
+    "name": "KMM Cars Models Drive",
+    "tagline": "Juego de coches: carreras, ciudad, acrobacias y modo Batalla con misiles y bombas. Con volante y simulador. Para PC.",
+    "icon": "🏎️",
+    "accent": [
+      "#ef4444",
+      "#111827"
+    ],
+    "status": "ready",
+    "devPort": 5218,
+    "difficulty": "Hard",
+    "folder": "kmmcars",
+    "kind": "game",
+    "category": "Coches",
+    "buildUrl": "kmmcars/"
+  },
+  {
+    "id": "dontlookback",
+    "name": "Don't Look Back",
+    "tagline": "Terror en primera persona: 4 niveles, 4 monstruos. No confíes en nadie. ¡NUEVO! Un poco de sangre opcional (con interruptor). Para PC.",
+    "badge": { "es": "🩸 Sangre opcional", "en": "🩸 Optional blood" },
+    "icon": "👁️",
+    "accent": [
+      "#dc2626",
+      "#0a0506"
+    ],
+    "status": "ready",
+    "devPort": 5219,
+    "difficulty": "Hard",
+    "folder": "dontlookback",
+    "kind": "game",
+    "category": "Terror",
+    "buildUrl": "dontlookback/"
+  },
+  {
+    "id": "kmmworld",
+    "name": "KMM World",
+    "tagline": "Mundo abierto: pizza, policía, motocross, Super Perro, zombis, isla... ¡hazlo TODO! PC y Android.",
+    "icon": "🌍",
+    "accent": [
+      "#f97316",
+      "#0ea5e9"
+    ],
+    "status": "ready",
+    "devPort": 5220,
+    "difficulty": "Medium",
+    "folder": "kmmworld",
+    "kind": "game",
+    "category": "Mundo abierto",
+    "buildUrl": "kmmworld/"
+  },
+  {
+    "id": "lashimco",
+    "name": "Lashimco: Furia Salvaje",
+    "tagline": "Corre, salta y gira por 4 mundos con Lashimco, el héroe león-tiburón-ratón-gato. PC y Android.",
+    "icon": "🦁",
+    "accent": [
+      "#f97316",
+      "#22c55e"
+    ],
+    "status": "ready",
+    "devPort": 5221,
+    "difficulty": "Medium",
+    "folder": "lashimco",
+    "kind": "game",
+    "category": "Plataformas",
+    "buildUrl": "lashimco/"
+  },
+  {
+    "id": "consola",
+    "name": "Consola Nebula",
+    "tagline": "Consola espacial: juega en pantalla grande con mando (o teclado), carrusel de juegos, voz y modo AR. Tus juegos + juegos web gratis.",
+    "icon": "🌌",
+    "accent": [
+      "#5bd6ff",
+      "#b07bff"
+    ],
+    "status": "ready",
+    "devPort": 5222,
+    "folder": "consola",
+    "kind": "app",
+    "category": "Consola",
+    "buildUrl": "consola/"
+  },
+  {
+    "id": "stats",
+    "name": "Mis Estadísticas",
+    "tagline": "Mira en vivo cuánta gente descarga y juega tus juegos. ¡Sigue creciendo!",
+    "icon": "📊",
+    "accent": [
+      "#3987e5",
+      "#9085e9"
+    ],
+    "status": "ready",
+    "devPort": 5223,
+    "folder": "stats",
+    "kind": "app",
+    "category": "Comunidad",
+    "buildUrl": "stats/"
+  },
+  {
+    "id": "kmmlegends",
+    "name": "KMM Legends",
+    "tagline": "Pick from 90+ heroes & villains and battle in a 3D arena! Specials, supers and K.O.s — win coins to unlock more fighters. 1P vs CPU or 2 players.",
+    "icon": "🦸",
+    "accent": [
+      "#2f6bff",
+      "#ffd23f"
+    ],
+    "status": "ready",
+    "devPort": 5224,
+    "difficulty": "Medium",
+    "folder": "KmmHeroes"
   }
 ]

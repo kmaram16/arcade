@@ -29,6 +29,7 @@ export interface Fighter {
   special: { es: string; en: string }  // special move name
   super: { es: string; en: string }    // super (finisher) name
   desc: { es: string; en: string }
+  deluxe?: boolean   // exclusive to the Deluxe Edition (shown only when it's unlocked)
 }
 
 // ---------------------------------------------------------------------------
@@ -136,13 +137,28 @@ function genFighter(name: string, side: 'hero' | 'villain', j: number): Fighter 
   }
 }
 
+// ---------------------------------------------------------------------------
+// DELUXE EDITION fighters — exclusive legends, shown only when the Deluxe
+// Edition is unlocked (with free KMM Coins). All original characters.
+// ---------------------------------------------------------------------------
+const DELUXE_HEROES: Fighter[] = [
+  { id: 'auroraprime', name: 'Aurora Prime', side: 'hero', icon: '🌟', suit: 0xffd23f, accent: 0xfff3b0, skin: 0xe8b98c, feature: 'cape', proj: 0xfff07a, hp: 115, speed: 1.2, power: 1.2, unlock: 0, deluxe: true, special: { es: 'Rayo Dorado', en: 'Golden Ray' }, super: { es: 'Supernova Dorada', en: 'Golden Supernova' }, desc: { es: 'Leyenda dorada de la edición Deluxe.', en: 'Golden legend of the Deluxe Edition.' } },
+  { id: 'cometakmm', name: 'Cometa KMM', side: 'hero', icon: '☄️', suit: 0x3fd0ff, accent: 0xffffff, skin: 0xe8b98c, feature: 'wings', proj: 0x9fe0ff, hp: 104, speed: 1.3, power: 1.1, unlock: 0, deluxe: true, special: { es: 'Estela Estelar', en: 'Star Trail' }, super: { es: 'Impacto Cometa', en: 'Comet Impact' }, desc: { es: 'Héroe cósmico ultrarrápido Deluxe.', en: 'Ultra-fast cosmic Deluxe hero.' } },
+]
+const DELUXE_VILLAINS: Fighter[] = [
+  { id: 'reyvoid', name: 'Rey Vacío', side: 'villain', icon: '🕳️', suit: 0x14121a, accent: 0xb14cff, skin: 0x201c2a, feature: 'crown', proj: 0xb14cff, hp: 128, speed: 1.05, power: 1.3, unlock: 0, deluxe: true, special: { es: 'Agujero Negro', en: 'Black Hole' }, super: { es: 'Fin del Universo', en: 'End of Universe' }, desc: { es: 'Jefe secreto de la edición Deluxe.', en: 'Secret boss of the Deluxe Edition.' } },
+  { id: 'titancromo', name: 'Titán Cromo', side: 'villain', icon: '🤖', suit: 0xcfd6e0, accent: 0xffd23f, skin: 0x8b95a3, feature: 'robot', proj: 0xffe36a, hp: 134, speed: 0.9, power: 1.3, unlock: 0, deluxe: true, special: { es: 'Cañón Cromo', en: 'Chrome Cannon' }, super: { es: 'Sobrecarga Dorada', en: 'Golden Overload' }, desc: { es: 'Robot dorado colosal Deluxe.', en: 'Colossal golden Deluxe robot.' } },
+]
+
 export const HEROES: Fighter[] = [
   ...SIG_HEROES,
   ...EXTRA_HERO_NAMES.map((n, j) => genFighter(n, 'hero', j)),
+  ...DELUXE_HEROES,
 ]
 export const VILLAINS: Fighter[] = [
   ...SIG_VILLAINS,
   ...EXTRA_VILLAIN_NAMES.map((n, j) => genFighter(n, 'villain', j)),
+  ...DELUXE_VILLAINS,
 ]
 export const ROSTER: Fighter[] = [...HEROES, ...VILLAINS]
 export const FREE_IDS: string[] = ROSTER.filter(f => f.unlock === 0).map(f => f.id)

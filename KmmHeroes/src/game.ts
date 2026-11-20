@@ -7,11 +7,14 @@ import type { Lang } from './i18n'
 import { pollPads, type PadState } from './gamepad'
 import { sfx } from './sound'
 
-export interface SideHud { name: string; icon: string; hp: number; sup: number; wins: number }
+export interface SideHud { name: string; icon: string; hp: number; sup: number; wins: number; combo: number }
 export interface HudState { p1: SideHud; p2: SideHud; timer: number; banner: string; big: boolean }
+export type Difficulty = 'easy' | 'normal' | 'hard'
 export interface ArenaOpts {
   p1: Fighter; p2: Fighter; p2cpu: boolean; lang: Lang
   stageIndex?: number
+  difficulty?: Difficulty
+  p1gold?: boolean; p2gold?: boolean   // Deluxe golden skins
   onHud: (h: HudState) => void
   onEnd: (winner: 1 | 2) => void
 }
@@ -44,6 +47,7 @@ interface Ent {
   hitDone: boolean
   stun: number; cool: number; flash: number
   wins: number
+  combo: number; comboT: number   // hits landed in a row, and time left before it resets
 }
 interface Proj { m: THREE.Mesh; x: number; y: number; vx: number; owner: 0 | 1; dmg: number; life: number; r: number }
 interface Particle { m: THREE.Mesh; vx: number; vy: number; life: number; max: number }
@@ -77,9 +81,14 @@ export class Arena {
   private disposed = false
   private cpuTimer = 0
   private cpuMove = 0
+  // CPU behaviour, tuned by difficulty (set in constructor)
+  private diffCfg = { block: 0.55, reactMin: 0.22, reactRnd: 0.55, moveSpd: 0.9, superRange: 2.4, specialChance: 0.32, dmgTaken: 1 }
 
   constructor(host: HTMLElement, opts: ArenaOpts) {
     this.host = host; this.opts = opts
+    const d = opts.difficulty || 'normal'
+    if (d === 'easy') this.diffCfg = { block: 0.28, reactMin: 0.42, reactRnd: 0.7, moveSpd: 0.78, superRange: 2.0, specialChance: 0.2, dmgTaken: 0.8 }
+    else if (d === 'hard') this.diffCfg = { block: 0.8, reactMin: 0.1, reactRnd: 0.3, moveSpd: 1.0, superRange: 3.0, specialChance: 0.5, dmgTaken: 1.25 }
     const w = host.clientWidth || 960, h = host.clientHeight || 540
     this.rn = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' })
     this.rn.setPixelRatio(Math.min(devicePixelRatio, 2))
@@ -92,8 +101,8 @@ export class Arena {
 
     this.buildStage(opts.stageIndex || 0)
     this.ents = [
-      this.spawn(opts.p1, -3, 1),
-      this.spawn(opts.p2, 3, -1),
+      this.spawn(opts.p1, -3, 1, !!opts.p1gold),
+      this.spawn(opts.p2, 3, -1, !!opts.p2gold),
     ]
     window.addEventListener('keydown', this.onKey)
     window.addEventListener('keyup', this.onKey)
@@ -110,6 +119,8 @@ export class Arena {
       { sky: [0x1a2a66, 0x0a0f24], ground: 0x2a2f45, accent: 0x5bd6ff, fog: 0x0a0f24 }, // city rooftop night
       { sky: [0x3a1430, 0x120a1e], ground: 0x40243a, accent: 0xff5a9e, fog: 0x120a1e }, // volcano dusk
       { sky: [0x06212a, 0x02060a], ground: 0x123038, accent: 0x4fe0ff, fog: 0x02060a }, // space station
+      { sky: [0x6a4a10, 0x241703], ground: 0x4a3a12, accent: 0xffd23f, fog: 0x241703 }, // DELUXE: golden palace
+      { sky: [0x2a0a4a, 0x0a0220], ground: 0x24123a, accent: 0xff5ad0, fog: 0x0a0220 }, // DELUXE: neon rainbow void
     ]
     const s = stages[idx % stages.length]
     this.sc.fog = new THREE.Fog(s.fog, 16, 40)
@@ -158,11 +169,13 @@ export class Arena {
   }
 
   // ---------------- fighter build ----------------
-  private spawn(f: Fighter, x: number, face: 1 | -1): Ent {
+  private spawn(f: Fighter, x: number, face: 1 | -1, gold = false): Ent {
     const g = new THREE.Group()
-    const suit = std(f.suit, { roughness: 0.5, metalness: f.feature === 'robot' ? 0.75 : 0.15 })
+    const suitC = gold ? 0xd4af37 : f.suit
+    const accC = gold ? 0xfff3b0 : f.accent
+    const suit = std(suitC, { roughness: gold ? 0.22 : 0.5, metalness: gold ? 0.95 : (f.feature === 'robot' ? 0.75 : 0.15) })
     const skin = std(f.skin, { roughness: 0.7 })
-    const acc = std(f.accent, { roughness: 0.4, metalness: 0.3 })
+    const acc = std(accC, { roughness: gold ? 0.2 : 0.4, metalness: gold ? 0.9 : 0.3 })
 
     const torso = new THREE.Group()
     const chest = new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.68, 0.4), suit)
@@ -218,7 +231,7 @@ export class Arena {
     return {
       f, g, parts, x, y: 0, vx: 0, vy: 0, face, st: 'idle', t: 0,
       hp: f.hp, sup: 0, blocking: false, atk: null, hitDone: false,
-      stun: 0, cool: 0, flash: 0, wins: 0,
+      stun: 0, cool: 0, flash: 0, wins: 0, combo: 0, comboT: 0,
     }
   }
 
@@ -386,10 +399,11 @@ export class Arena {
     e.blocking = false
     if (busy) return
     // block if foe is attacking close
-    if (foe.atk && adx < 2.2 && Math.random() < 0.6 && e.y <= 0.01) { e.blocking = true; e.vx = 0; return }
+    const c = this.diffCfg
+    if (foe.atk && adx < 2.2 && Math.random() < c.block && e.y <= 0.01) { e.blocking = true; e.vx = 0; return }
     if (this.cpuTimer <= 0) {
-      this.cpuTimer = 0.2 + Math.random() * 0.5
-      if (e.sup >= 100 && adx < 2.4) { this.startAtk(e, 'super'); e.sup = 0; this.slow = 0.35; return }
+      this.cpuTimer = c.reactMin + Math.random() * c.reactRnd
+      if (e.sup >= 100 && adx < c.superRange) { this.startAtk(e, 'super'); e.sup = 0; this.slow = 0.35; return }
       if (adx < 1.7) {
         const r = Math.random()
         if (r < 0.5) this.startAtk(e, 'light')
@@ -397,11 +411,11 @@ export class Arena {
         else if (e.y <= 0.01) { e.vy = JUMP_V; e.st = 'jump'; e.t = 0 }
         return
       }
-      if (adx < 6 && Math.random() < 0.35 && e.cool <= 0) { this.startAtk(e, 'special'); e.cool = 0.7; return }
+      if (adx < 6 && Math.random() < c.specialChance && e.cool <= 0) { this.startAtk(e, 'special'); e.cool = 0.7; return }
       this.cpuMove = Math.sign(dx)
     }
     if (e.y <= 0.01) {
-      e.vx = this.cpuMove * WALK * e.f.speed * 0.9
+      e.vx = this.cpuMove * WALK * e.f.speed * c.moveSpd
       e.st = Math.abs(e.vx) > 0.1 ? 'walk' : 'idle'
     }
   }
@@ -482,19 +496,32 @@ export class Arena {
 
   private hit(d: Ent, dmg: number, kb: number, dir: 1 | -1, _ranged: boolean) {
     if (d.st === 'ko') return
+    const atk = d === this.ents[0] ? this.ents[1] : this.ents[0]   // the striker
     // A block works only when you are facing the incoming hit (front guard).
     const blocked = d.blocking && d.face === -dir
-    const dealt = blocked ? dmg * 0.16 : dmg
+    // Combo scaling: deep combos deal a little less so they can't be infinite.
+    const comboScale = Math.max(0.55, 1 - atk.combo * 0.05)
+    // Difficulty: the CPU (p2) hits the human (p1) a bit harder/softer.
+    const diffScale = (this.opts.p2cpu && d === this.ents[0]) ? this.diffCfg.dmgTaken : 1
+    let dealt = dmg * diffScale
+    if (!blocked) dealt *= comboScale
+    else dealt *= 0.16
     d.hp = Math.max(0, d.hp - dealt)
     d.sup = Math.min(100, d.sup + dealt * (blocked ? 1.2 : 0.8))
     d.flash = 0.12
+    const heavy = kb > 4
     if (!blocked) {
-      d.vx = dir * kb; d.vy = Math.min(d.vy + (kb > 4 ? 3 : 1.4), 5)
-      d.st = 'hit'; d.t = 0; d.stun = kb > 4 ? 0.4 : 0.26; d.atk = null
-      sfx.hit(kb > 4)
+      d.vx = dir * kb; d.vy = Math.min(d.vy + (heavy ? 3 : 1.4), 5)
+      d.st = 'hit'; d.t = 0; d.stun = heavy ? 0.4 : 0.26; d.atk = null
+      d.combo = 0                               // getting hit breaks your own combo
+      atk.combo++; atk.comboT = 1.3             // striker extends their combo
+      if (atk.combo >= 2) this.setBanner(`${atk.combo} ${this.tr('¡COMBO!', 'COMBO!')}`, false, 0.9)
+      sfx.hit(heavy)
     } else { d.vx = dir * kb * 0.3; sfx.block() }
-    this.shake = Math.max(this.shake, blocked ? 0.12 : (kb > 4 ? 0.5 : 0.28))
-    this.burst(d.x, d.y + 1.3, new THREE.Color(blocked ? 0x9fd0ff : d.f.proj))
+    this.shake = Math.max(this.shake, blocked ? 0.12 : (heavy ? 0.55 : 0.3))
+    const col = new THREE.Color(blocked ? 0x9fd0ff : d.f.proj)
+    this.burst(d.x, d.y + 1.3, col, heavy ? 16 : 10)
+    if (!blocked && heavy) this.burst(d.x, d.y + 1.3, new THREE.Color(0xffffff), 6)   // white impact spark
     if (dmg >= 18) this.slow = Math.min(this.slow, 0.5)
     if (d.hp <= 0) this.endRound()
   }
@@ -504,6 +531,7 @@ export class Arena {
     e.t += dt
     if (e.cool > 0) e.cool -= dt
     if (e.flash > 0) e.flash -= dt
+    if (e.comboT > 0) { e.comboT -= dt; if (e.comboT <= 0) e.combo = 0 }
     if (e.stun > 0) { e.stun -= dt; if (e.stun <= 0 && e.st === 'hit' && e.y <= 0.01) e.st = 'idle' }
     // gravity
     e.vy += GRAVITY * dt
@@ -596,8 +624,8 @@ export class Arena {
   }
 
   // ---------------- particles ----------------
-  private burst(x: number, y: number, color: THREE.Color) {
-    for (let i = 0; i < 10; i++) {
+  private burst(x: number, y: number, color: THREE.Color, n = 10) {
+    for (let i = 0; i < n; i++) {
       const m = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.12, 0.12), new THREE.MeshBasicMaterial({ color }))
       m.position.set(x, y, (Math.random() - 0.5) * 0.4)
       this.sc.add(m)
@@ -646,18 +674,19 @@ export class Arena {
     a.hp = a.f.hp; b.hp = b.f.hp; a.sup = Math.min(a.sup, 50); b.sup = Math.min(b.sup, 50)
     a.x = -3; b.x = 3; a.y = b.y = 0; a.vx = b.vx = a.vy = b.vy = 0
     a.st = b.st = 'idle'; a.atk = b.atk = null; a.stun = b.stun = 0
+    a.combo = b.combo = 0; a.comboT = b.comboT = 0
     this.phase = 'intro'; this.phaseT = 0
     this.setBanner(`${this.tr('Asalto', 'Round')} ${this.round}`, true)
   }
 
-  private setBanner(txt: string, big: boolean) { this.banner = txt; this.bannerBig = big }
+  private setBanner(txt: string, big: boolean, holdT = 0) { this.banner = txt; this.bannerBig = big; if (holdT > 0) this.bannerT = holdT }
   private langMove(m: { es: string; en: string }) { return this.opts.lang === 'en' ? m.en : m.es }
 
   private pushHud() {
     const [a, b] = this.ents
     this.opts.onHud({
-      p1: { name: a.f.name, icon: a.f.icon, hp: a.hp / a.f.hp, sup: a.sup / 100, wins: a.wins },
-      p2: { name: b.f.name, icon: b.f.icon, hp: b.hp / b.f.hp, sup: b.sup / 100, wins: b.wins },
+      p1: { name: a.f.name, icon: a.f.icon, hp: a.hp / a.f.hp, sup: a.sup / 100, wins: a.wins, combo: a.combo },
+      p2: { name: b.f.name, icon: b.f.icon, hp: b.hp / b.f.hp, sup: b.sup / 100, wins: b.wins, combo: b.combo },
       timer: Math.ceil(this.timer), banner: this.banner, big: this.bannerBig,
     })
   }

@@ -84,7 +84,11 @@ body {
   padding: 6px 16px; border-radius: 999px;
   background: linear-gradient(90deg, var(--hero), var(--villain)); display: inline-block;
 }
-.title .cta { margin-top: 36px; display: flex; flex-direction: column; gap: 14px; width: min(340px, 86vw); }
+.difrow { margin-top: 22px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: center; }
+.diflabel { color: var(--muted); font-weight: 700; font-size: 14px; }
+.diffbtn { cursor: pointer; border: 1px solid #2c3658; background: #141a2e; color: var(--muted); font-weight: 800; padding: 8px 16px; border-radius: 999px; font-size: 14px; }
+.diffbtn.on { color: #1a1206; background: linear-gradient(180deg, #ffe27a, var(--gold)); border-color: transparent; }
+.title .cta { margin-top: 22px; display: flex; flex-direction: column; gap: 12px; width: min(340px, 86vw); }
 .heroemoji { font-size: clamp(60px, 18vw, 150px); filter: drop-shadow(0 10px 20px rgba(0,0,0,.5)); animation: float 2.4s ease-in-out infinite; }
 @keyframes float { 0%,100% { transform: translateY(0) rotate(-3deg);} 50% { transform: translateY(-14px) rotate(3deg);} }
 .hint { color: var(--muted); font-size: 13px; margin-top: 16px; }
@@ -159,6 +163,13 @@ body {
   min-width: 64px; text-align: center; font-weight: 900; font-size: clamp(22px, 4vw, 38px);
   color: #fff; text-shadow: 0 2px 0 #000, 0 0 14px rgba(255,210,63,.6); padding-top: 2px;
 }
+.ladderpill { font-size: 12px; font-weight: 800; color: var(--gold); margin-top: 2px; text-shadow: 0 1px 2px #000; }
+.combo {
+  margin-top: 6px; display: inline-block; font-weight: 900; font-size: clamp(14px, 2.6vw, 22px);
+  color: #fff; background: linear-gradient(180deg, #ff8a3c, var(--red)); padding: 2px 10px; border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0,0,0,.5); transform: skewX(-8deg); animation: pop .18s ease;
+}
+.side.right .combo.r { align-self: flex-end; }
 .banner {
   position: absolute; top: 34%; left: 0; right: 0; text-align: center;
   font-weight: 900; letter-spacing: 2px; color: #fff; pointer-events: none;
@@ -197,6 +208,35 @@ body {
   box-shadow: 0 12px 30px rgba(0,0,0,.5); animation: pop .2s ease;
 }
 .toast.good { border-color: var(--gold); color: var(--gold); }
+
+/* ---------- DELUXE EDITION ---------- */
+.deluxebadge {
+  font-weight: 900; font-size: 12px; letter-spacing: 1px; color: #3a2a06;
+  background: linear-gradient(180deg, #fff1b0, var(--gold)); padding: 5px 10px; border-radius: 999px;
+  box-shadow: 0 2px 8px rgba(255,200,40,.5); margin-left: 8px;
+}
+.deluxebox {
+  margin-top: 20px; width: min(360px, 88vw); text-align: center;
+  background: linear-gradient(180deg, #2a2206, #1a1404);
+  border: 2px solid var(--gold); border-radius: 18px; padding: 16px 18px;
+  box-shadow: 0 0 0 1px rgba(255,210,63,.3), 0 10px 30px rgba(0,0,0,.5);
+}
+.deluxetitle { font-weight: 900; letter-spacing: 1px; font-size: 20px;
+  background: linear-gradient(180deg, #fff, var(--gold)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.deluxesmall { color: #e7d9a8; font-size: 13px; margin-top: 4px; line-height: 1.4; }
+.deluxebtn { margin-top: 12px; }
+.deluxenote { color: #9a8f6a; font-size: 11px; margin-top: 10px; }
+.deluxeowned { font-weight: 900; color: var(--gold); font-size: 17px; line-height: 1.5; text-shadow: 0 0 12px rgba(255,210,63,.4); }
+.card .dxtag { position: absolute; top: 4px; right: 6px; font-size: 14px; filter: drop-shadow(0 0 4px gold); }
+.goldtoggle.on { color: #1a1206 !important; background: linear-gradient(180deg, #ffe27a, var(--gold)) !important; box-shadow: 0 6px 0 #b8880f, 0 10px 22px rgba(0,0,0,.45) !important; }
+
+/* gold theme tint when Deluxe is owned */
+.app.deluxe { background:
+  radial-gradient(1200px 700px at 50% -10%, #3a2e0e 0%, transparent 60%),
+  radial-gradient(900px 600px at 90% 110%, #2e1a06 0%, transparent 55%),
+  var(--ink); }
+.app.deluxe .brandmini b { color: #ffe27a; }
+.app.deluxe .sub { background: linear-gradient(90deg, var(--gold), #ff9d2f); color: #2a1e04; }
 
 @media (max-width: 560px) {
   .grid { grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); }

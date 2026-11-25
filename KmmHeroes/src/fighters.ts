@@ -116,12 +116,15 @@ function genFighter(name: string, side: 'hero' | 'villain', j: number): Fighter 
   const h = hash(name + side)
   const elems = side === 'hero' ? HERO_ELEMS : VILLAIN_ELEMS
   const feats = side === 'hero' ? HERO_FEATURES : VILLAIN_FEATURES
+  // Use UNSIGNED right shift (>>>). hash() is a uint32; a signed >> would go
+  // negative when the top bit is set, giving negative %-results (speed/power
+  // far below the floor, sub-floor hp, even negative array indices).
   const el = elems[h % elems.length]
-  const feature = feats[(h >> 3) % feats.length]
-  const skin = feature === 'robot' ? el.accent : SKINS[(h >> 6) % SKINS.length]
-  const hp = 90 + ((h >> 9) % 36)                     // 90–125
-  const speed = +(0.85 + (((h >> 13) % 46) / 100)).toFixed(2)   // 0.85–1.30
-  const power = +(0.85 + (((h >> 17) % 46) / 100)).toFixed(2)   // 0.85–1.30
+  const feature = feats[(h >>> 3) % feats.length]
+  const skin = feature === 'robot' ? el.accent : SKINS[(h >>> 6) % SKINS.length]
+  const hp = 90 + ((h >>> 9) % 36)                     // 90–125
+  const speed = +(0.85 + (((h >>> 13) % 46) / 100)).toFixed(2)   // 0.85–1.30
+  const power = +(0.85 + (((h >>> 17) % 46) / 100)).toFixed(2)   // 0.85–1.30
   const unlock = UNLOCK_TIERS[Math.min(UNLOCK_TIERS.length - 1, Math.floor(j / 8))]
   const icon = side === 'hero' ? '🦸' : '🦹'
   return {

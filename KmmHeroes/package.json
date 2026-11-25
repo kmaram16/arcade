@@ -9,7 +9,9 @@
     "build": "tsc && vite build",
     "preview": "vite preview",
     "electron:dev": "vite build --base=./ && electron .",
-    "exe": "vite build --base=./ && electron-builder --win portable"
+    "exe": "vite build --base=./ && electron-builder --win portable",
+    "mac": "vite build --base=./ && electron-builder --mac",
+    "app": "vite build --base=./ && electron-builder -mwl"
   },
   "dependencies": {
     "react": "^18.3.1",
@@ -32,6 +34,15 @@
     "directories": { "output": "release" },
     "files": ["dist/**/*", "electron/**/*"],
     "win": { "target": "portable" },
-    "portable": { "artifactName": "KMM-Legends.exe" }
+    "portable": { "artifactName": "KMM-Legends.exe" },
+    "mac": {
+      "target": [
+        { "target": "dmg", "arch": ["x64", "arm64"] },
+        { "target": "zip", "arch": ["x64", "arm64"] }
+      ],
+      "category": "public.app-category.games",
+      "artifactName": "KMM-Legends-${arch}.${ext}"
+    },
+    "dmg": { "title": "KMM Legends" }
   }
 }

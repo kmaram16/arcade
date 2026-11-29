@@ -1,0 +1,531 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Comic KMM</title>
+<meta name="description" content="Lee cómics reales en tu idioma, o haz el tuyo.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bangers&family=Comic+Neue:wght@400;700&family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap">
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@4.1.4/dist/tesseract.min.js"></script>
+<style>
+  :root{
+    --bg:#f0ece3; --panel:#ffffff; --ink:#1a1620; --muted:#6f6878; --line:#e2dccf;
+    --accent:#e23b55; --accent2:#2e7be0; --yellow:#ffd23e; --accent-soft:#fde1e6; --ok:#1f9e6d;
+    --shadow:0 2px 0 var(--ink),0 8px 22px rgba(26,22,32,.14);
+    --radius:14px;
+    --sans:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+    --comic:"Comic Neue","Comic Sans MS",var(--sans);
+    --pow:"Bangers",var(--sans);
+    --head:"Space Grotesk",var(--sans);
+    color-scheme:light;
+  }
+  @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+    --bg:#15131b; --panel:#201c29; --ink:#ece7f0; --muted:#9a93a6; --line:#322c3c;
+    --accent:#ff6378; --accent2:#5fa0ff; --yellow:#ffd23e; --accent-soft:#3a1f27; --ok:#55d6a0;
+    --shadow:0 2px 0 #000,0 10px 26px rgba(0,0,0,.5);
+    color-scheme:dark;
+  }}
+  :root[data-theme="dark"]{
+    --bg:#15131b; --panel:#201c29; --ink:#ece7f0; --muted:#9a93a6; --line:#322c3c;
+    --accent:#ff6378; --accent2:#5fa0ff; --yellow:#ffd23e; --accent-soft:#3a1f27; --ok:#55d6a0;
+    --shadow:0 2px 0 #000,0 10px 26px rgba(0,0,0,.5);
+    color-scheme:dark;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.45;
+    -webkit-user-select:none;user-select:none;
+    padding-top:env(safe-area-inset-top,0);padding-bottom:env(safe-area-inset-bottom,0)}
+  .wrap{max-width:720px;margin:0 auto;
+    padding-left:max(16px,env(safe-area-inset-left,0px));
+    padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:18px 70px}
+  h1,h2,h3{font-family:var(--head);margin:0;letter-spacing:-.01em}
+  button{font-family:inherit}
+
+  header.top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .brand{display:flex;align-items:center;gap:10px;min-width:0}
+  .logo{width:42px;height:42px;flex:none;border-radius:11px;display:grid;place-items:center;font-size:22px;
+    background:var(--yellow);border:2.5px solid var(--ink);box-shadow:2px 2px 0 var(--ink)}
+  .brand h1{font-family:var(--pow);font-size:1.6rem;line-height:1;letter-spacing:.02em}
+  .brand p{margin:1px 0 0;color:var(--muted);font-size:.76rem}
+  .seg{display:inline-flex;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:3px;flex:none}
+  .seg button{border:0;background:none;color:var(--muted);font-size:.8rem;font-weight:700;padding:5px 11px;border-radius:999px;cursor:pointer}
+  .seg button[aria-pressed="true"]{background:var(--accent);color:#fff}
+
+  .screen{animation:fade .25s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+  .doors{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0 24px}
+  @media(max-width:460px){.doors{grid-template-columns:1fr}}
+  .door{border:2.5px solid var(--ink);border-radius:var(--radius);cursor:pointer;padding:22px 16px;text-align:center;
+    box-shadow:3px 3px 0 var(--ink);color:#fff}
+  .door:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+  .door.scan{background:var(--accent2)}.door.make{background:var(--accent)}
+  .door .e{font-size:2.3rem;display:block;margin-bottom:6px}
+  .door .ti{font-family:var(--pow);font-size:1.45rem;letter-spacing:.02em;line-height:1}
+  .door .d{font-size:.78rem;opacity:.92;margin-top:5px}
+
+  .lib-h{display:flex;align-items:baseline;justify-content:space-between;margin:0 2px 12px}
+  .lib-h h3{font-size:1.05rem}.lib-h span{color:var(--muted);font-size:.8rem}
+  .shelf{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+  .ctile{cursor:pointer;border:0;background:none;text-align:left;padding:0;display:flex;flex-direction:column;gap:7px}
+  .cmini{aspect-ratio:4/3;border:2.5px solid var(--ink);border-radius:10px;overflow:hidden;position:relative;
+    background:var(--panel);box-shadow:2px 2px 0 var(--ink);transition:transform .12s}
+  .ctile:hover .cmini{transform:translateY(-2px)}
+  .cmini img{width:100%;height:100%;object-fit:cover}
+  .cmini .ph{width:100%;height:100%;display:grid;place-items:center;font-size:1.8rem;color:var(--muted)}
+  .cmini .pg{position:absolute;bottom:6px;right:6px;background:var(--ink);color:#fff;border-radius:999px;font-size:.62rem;font-weight:700;padding:2px 7px}
+  .cmini .kind{position:absolute;top:6px;left:6px;background:var(--yellow);color:#241700;border-radius:999px;font-size:.6rem;font-weight:800;padding:2px 7px}
+  .ctile .meta{display:flex;justify-content:space-between;align-items:center;gap:6px}
+  .ctile .nm{font-family:var(--comic);font-weight:700;font-size:.92rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .ctile .del{border:0;background:none;color:var(--muted);cursor:pointer;font-size:.7rem;padding:0;flex:none}
+  .ctile .del.sure{color:var(--accent);font-weight:700}
+  .empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:30px;border:2px dashed var(--line);border-radius:var(--radius)}
+  .empty .big{font-size:2.3rem;margin-bottom:6px}
+
+  .bar{display:flex;align-items:center;gap:9px;margin-bottom:14px}
+  .back{border:2px solid var(--ink);background:var(--panel);color:var(--ink);border-radius:10px;cursor:pointer;
+    padding:7px 11px;font-weight:700;font-size:.85rem;flex:none;box-shadow:1.5px 1.5px 0 var(--ink)}
+  .ctitle{font-family:var(--comic);font-weight:700;font-size:1.1rem;background:transparent;border:0;color:var(--ink);
+    flex:1;min-width:0;padding:6px 2px;border-bottom:2px dashed transparent}
+  .ctitle:focus-visible{outline:none;border-bottom-color:var(--accent)}
+  .readbtn{border:2px solid var(--ink);background:var(--accent2);color:#fff;border-radius:10px;cursor:pointer;
+    padding:8px 13px;font-weight:800;font-size:.85rem;flex:none;box-shadow:1.5px 1.5px 0 var(--ink)}
+  .titledisp{font-family:var(--comic);font-weight:700;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+  .langbar{display:flex;gap:7px;overflow-x:auto;padding:4px 2px 12px;margin:0 -2px;scrollbar-width:thin}
+  .lang{flex:none;border:2px solid var(--ink);background:var(--panel);color:var(--ink);font:inherit;font-weight:700;
+    font-size:.82rem;padding:6px 11px;border-radius:999px;cursor:pointer;display:flex;align-items:center;gap:6px;white-space:nowrap}
+  .lang[aria-pressed="true"]{background:var(--accent);color:#fff}
+  .lang .fl{font-size:1rem}
+  .trbanner{background:var(--accent-soft);border:2px solid var(--ink);border-radius:12px;padding:9px 13px;
+    font-size:.82rem;font-weight:600;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+  .spin{width:17px;height:17px;border-radius:50%;border:2.5px solid var(--line);border-top-color:var(--accent);
+    animation:spin 1s linear infinite;flex:none}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  .panel{margin-bottom:16px}
+  .canvas{position:relative;aspect-ratio:4/3;border:3px solid var(--ink);border-radius:8px;overflow:hidden;
+    background:var(--panel);box-shadow:3px 3px 0 var(--ink);touch-action:none}
+  .canvas img.art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+  .scanwrap{position:relative;border:3px solid var(--ink);border-radius:8px;overflow:hidden;box-shadow:3px 3px 0 var(--ink);background:var(--panel)}
+  .scanwrap img{width:100%;display:block}
+  .canvas .placeholder{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);
+    font-family:var(--comic);font-weight:700;text-align:center;padding:12px;font-size:.9rem}
+
+  .bubble{position:absolute;max-width:62%;min-width:42px;font-family:var(--comic);font-weight:700;
+    font-size:clamp(.72rem,2.6vw,1rem);line-height:1.15;text-align:center;color:#111;background:#fff;
+    border:2.5px solid #111;padding:7px 10px;border-radius:50% / 42%;cursor:grab;word-break:break-word;z-index:2}
+  .bubble .tail{position:absolute;left:24%;bottom:-11px;width:16px;height:16px;background:#fff;
+    border-right:2.5px solid #111;border-bottom:2.5px solid #111;transform:rotate(45deg)}
+  .bubble.think{border-radius:46%}
+  .bubble.think .tail{left:22%;bottom:-16px;width:9px;height:9px;border-radius:50%;border:2.5px solid #111;
+    background:#fff;transform:none;box-shadow:-9px 6px 0 -2px #fff,-9px 6px 0 0 #111}
+  .bubble.shout{background:var(--yellow);border-width:3px;
+    clip-path:polygon(0% 18%,12% 10%,18% 0%,30% 9%,43% 2%,52% 11%,66% 4%,74% 13%,88% 7%,92% 20%,100% 30%,93% 42%,100% 55%,90% 66%,96% 80%,82% 82%,74% 94%,62% 86%,50% 97%,40% 87%,28% 95%,20% 83%,8% 88%,10% 72%,0% 62%,7% 48%,0% 36%)}
+  .bubble.shout .tail{display:none}
+  .bubble.empty{color:#999}
+  .readcanvas .bubble{cursor:default}
+
+  .cover{position:absolute;background:#fff;border-radius:7px;display:flex;align-items:center;justify-content:center;
+    text-align:center;font-family:var(--comic);font-weight:700;color:#111;overflow:hidden;padding:2px 3px;
+    box-shadow:0 0 0 1px rgba(0,0,0,.08);line-height:1.08;z-index:2}
+
+  .panel-tools{display:flex;gap:7px;margin-top:8px;flex-wrap:wrap}
+  .ptool{border:2px solid var(--ink);background:var(--panel);color:var(--ink);border-radius:9px;cursor:pointer;
+    font-weight:700;font-size:.8rem;padding:7px 11px;display:flex;align-items:center;gap:5px}
+  .ptool:hover{background:var(--accent-soft)}
+  .ptool.danger{margin-left:auto;color:var(--accent)}
+  .addpanel{display:block;width:100%;margin-top:4px;border:2.5px dashed var(--line);background:transparent;
+    color:var(--accent);border-radius:var(--radius);cursor:pointer;padding:14px;font-family:var(--pow);font-size:1.25rem;letter-spacing:.03em}
+  .addpanel:hover{border-color:var(--accent)}
+  .tiphint{text-align:center;color:var(--muted);font-size:.76rem;margin-top:14px}
+
+  .sheet{position:fixed;inset:0;background:rgba(10,8,16,.5);z-index:40;display:grid;place-items:end center}
+  .sheet .box{background:var(--panel);width:100%;max-width:520px;border-radius:18px 18px 0 0;border-top:3px solid var(--ink);
+    padding:18px 18px calc(20px + env(safe-area-inset-bottom,0px));box-shadow:0 -10px 30px rgba(0,0,0,.3);animation:rise .2s ease}
+  @media(min-width:560px){.sheet{place-items:center}.sheet .box{border-radius:18px;border:3px solid var(--ink)}}
+  @keyframes rise{from{transform:translateY(20px)}to{transform:none}}
+  .sheet h3{font-size:1.05rem;margin-bottom:12px}
+  .sheet textarea{width:100%;font-family:var(--comic);font-weight:700;font-size:1.05rem;padding:11px 13px;border-radius:11px;
+    border:2px solid var(--line);background:var(--bg);color:var(--ink);outline:none;min-height:64px;resize:vertical}
+  .sheet textarea:focus-visible{border-color:var(--accent2)}
+  .typerow{display:flex;gap:8px;margin:12px 0}
+  .typerow button{flex:1;border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:11px;cursor:pointer;
+    font-weight:700;font-size:.85rem;padding:10px 6px;display:flex;flex-direction:column;align-items:center;gap:3px}
+  .typerow button[aria-pressed="true"]{border-color:var(--accent2);background:var(--accent-soft)}
+  .typerow button .e{font-size:1.3rem}
+  .sheet .row{display:flex;gap:9px;margin-top:4px}
+  .sbtn{border:2px solid var(--ink);border-radius:11px;cursor:pointer;font-weight:800;font-size:.95rem;padding:12px}
+  .sbtn.done{flex:1;background:var(--accent2);color:#fff;box-shadow:2px 2px 0 var(--ink)}
+  .sbtn.del{background:var(--panel);color:var(--accent)}
+
+  .loading{border:2.5px solid var(--ink);border-radius:var(--radius);background:var(--panel);box-shadow:3px 3px 0 var(--ink);
+    padding:34px 20px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:13px;margin-top:4px}
+  .loading .bigspin{width:40px;height:40px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--accent2);animation:spin 1s linear infinite}
+  .loading b{font-family:var(--pow);font-size:1.3rem;letter-spacing:.02em}.loading span{color:var(--muted);font-size:.88rem}
+  .err{background:var(--accent-soft);border:2px solid var(--ink);border-radius:14px;padding:16px;font-size:.9rem;margin-top:14px;text-align:center}
+  .err b{display:block;font-family:var(--head);margin-bottom:4px}
+  .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);
+    background:var(--ink);color:#fff;border-radius:999px;padding:10px 18px;font-weight:700;font-size:.85rem;z-index:50;
+    box-shadow:0 6px 20px rgba(0,0,0,.4);animation:tfade 3s ease forwards;max-width:86vw;text-align:center}
+  @keyframes tfade{0%{opacity:0;transform:translate(-50%,8px)}9%,80%{opacity:1;transform:translateX(-50%)}100%{opacity:0}}
+  input[type=file]{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand"><div class="logo">💥</div>
+      <div><h1>Comic KMM</h1><p id="t-tag">Lee cómics reales en tu idioma · o haz el tuyo</p></div></div>
+    <div class="seg" role="group" aria-label="UI language">
+      <button id="ui-es" aria-pressed="true">ES</button>
+      <button id="ui-en" aria-pressed="false">EN</button>
+    </div>
+  </header>
+  <main id="view"></main>
+</div>
+
+<input type="file" id="scanfile" accept="image/*" capture="environment" multiple>
+<input type="file" id="artfile" accept="image/*">
+
+<script>
+"use strict";
+const CKEY="comicKMM.comics.v1", UKEY="comicKMM.ui";
+
+const LANGS=[
+  {code:"original",fl:"✍️",es:"Original",en:"Original",gt:null},
+  {code:"es",fl:"🇪🇸",es:"Español",en:"Spanish",gt:"es"},
+  {code:"en",fl:"🇬🇧",es:"Inglés",en:"English",gt:"en"},
+  {code:"fr",fl:"🇫🇷",es:"Francés",en:"French",gt:"fr"},
+  {code:"de",fl:"🇩🇪",es:"Alemán",en:"German",gt:"de"},
+  {code:"it",fl:"🇮🇹",es:"Italiano",en:"Italian",gt:"it"},
+  {code:"pt",fl:"🇧🇷",es:"Portugués",en:"Portuguese",gt:"pt"},
+  {code:"zh",fl:"🇨🇳",es:"Chino",en:"Chinese",gt:"zh-CN"},
+  {code:"ja",fl:"🇯🇵",es:"Japonés",en:"Japanese",gt:"ja"},
+  {code:"ko",fl:"🇰🇷",es:"Coreano",en:"Korean",gt:"ko"},
+  {code:"ar",fl:"🇸🇦",es:"Árabe",en:"Arabic",gt:"ar"},
+  {code:"hi",fl:"🇮🇳",es:"Hindi",en:"Hindi",gt:"hi"},
+  {code:"ru",fl:"🇷🇺",es:"Ruso",en:"Russian",gt:"ru"},
+];
+
+const T={
+ es:{tag:"Lee cómics reales en tu idioma · o haz el tuyo",
+   doorScanT:"ESCANEAR",doorScanD:"Foto de un cómic real → en tu idioma",
+   doorMakeT:"CREAR",doorMakeD:"Haz tu propio cómic",
+   myC:"Mis cómics",count:n=>n===1?"1 cómic":n+" cómics",
+   none:"Aún no hay cómics. ¡Escanea uno o crea el tuyo!",untitled:"Mi cómic",scanTitle:"Cómic escaneado",
+   titlePh:"Nombre del cómic…",delete:"borrar",sure:"¿seguro?",pagesN:n=>n+(n===1?" pág":" págs"),
+   kScan:"FOTO",kMake:"MÍO",read:"▶ Leer",
+   addImg:"🖼 Dibujo",addBubble:"💬 Globo",delPanel:"🗑",addPanel:"✚ AÑADIR VIÑETA",
+   emptyPanel:"Toca 🖼 para poner tu dibujo,\no 💬 para añadir un globo",
+   tip:"Arrastra los globos para moverlos. Tócalos para escribir.",
+   bubbleEdit:"Escribe en el globo",typeSpeak:"Habla",typeThink:"Piensa",typeShout:"Grita",
+   done:"Listo",delBubble:"Borrar globo",bubblePh:"¡Hola!",
+   scanning:"Leyendo el cómic…",scanningSub:"Buscando las palabras 👀",firstTime:"(la primera vez tarda un poco)",
+   translating:n=>"Poniéndolo en "+n+"…",transSub:"Un momento ✨",
+   readingOrig:"Cómic original ✍️ — toca una bandera para traducir",
+   pickLang:"Toca una bandera para leerlo en otro idioma 🌍",
+   inLang:n=>"En "+n+" 🌍",
+   errScan:"No pude leer esa foto. Prueba con más luz, más cerca y el texto derecho.",
+   errTr:"No pude traducir ahora. Revisa el internet e intenta otra vez.",
+   noText:"No encontré texto en esa foto.",tooBig:"La foto era grande; la guardé más pequeña.",
+   multiTip:"Puedes elegir VARIAS fotos de una vez, una por página.",
+   noOCR:"No se pudo cargar el lector. Revisa tu internet y recarga."},
+ en:{tag:"Read real comics in your language · or make your own",
+   doorScanT:"SCAN",doorScanD:"Photo of a real comic → in your language",
+   doorMakeT:"MAKE",doorMakeD:"Make your own comic",
+   myC:"My comics",count:n=>n===1?"1 comic":n+" comics",
+   none:"No comics yet. Scan one or make your own!",untitled:"My comic",scanTitle:"Scanned comic",
+   titlePh:"Comic name…",delete:"delete",sure:"sure?",pagesN:n=>n+(n===1?" pg":" pgs"),
+   kScan:"PHOTO",kMake:"MINE",read:"▶ Read",
+   addImg:"🖼 Art",addBubble:"💬 Bubble",delPanel:"🗑",addPanel:"✚ ADD PANEL",
+   emptyPanel:"Tap 🖼 to add your drawing,\nor 💬 to add a bubble",
+   tip:"Drag bubbles to move them. Tap them to type.",
+   bubbleEdit:"Type in the bubble",typeSpeak:"Speak",typeThink:"Think",typeShout:"Shout",
+   done:"Done",delBubble:"Delete bubble",bubblePh:"Hi!",
+   scanning:"Reading the comic…",scanningSub:"Finding the words 👀",firstTime:"(the first time takes a little longer)",
+   translating:n=>"Putting it in "+n+"…",transSub:"One moment ✨",
+   readingOrig:"Original comic ✍️ — tap a flag to translate",
+   pickLang:"Tap a flag to read it in another language 🌍",
+   inLang:n=>"In "+n+" 🌍",
+   errScan:"I couldn't read that photo. Try more light, closer, and keep the text straight.",
+   errTr:"Couldn't translate now. Check the internet and try again.",
+   noText:"I found no text in that photo.",tooBig:"The photo was big; saved it smaller.",
+   multiTip:"You can pick SEVERAL photos at once, one per page.",
+   noOCR:"Couldn't load the reader. Check your internet and reload."}
+};
+let ui="es"; const L=()=>T[ui];
+try{const u=localStorage.getItem(UKEY);if(u==="en"||u==="es")ui=u;
+  else{const a=(localStorage.getItem("arcade.lang")||"").toLowerCase();const q=new URLSearchParams(location.search).get("lang");
+    const pick=(q||a||"es").toLowerCase();ui=pick.startsWith("en")?"en":"es";}
+}catch(e){}
+
+let comics=[], cur=null, readLang="original", editingBubble=null;
+function loadC(){try{const r=localStorage.getItem(CKEY);if(r)comics=JSON.parse(r)||[];}catch(e){comics=[];}
+  if(!Array.isArray(comics))comics=[];}
+function saveC(){try{localStorage.setItem(CKEY,JSON.stringify(comics));}catch(e){toast(L().tooBig);}}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6);}
+function langByCode(c){return LANGS.find(l=>l.code===c)||LANGS[0];}
+function langLabel(c){const l=langByCode(c);return ui==="en"?l.en:l.es;}
+
+function processImg(file,max){return new Promise(res=>{const img=new Image();const url=URL.createObjectURL(file);
+  img.onload=()=>{let{width:w,height:h}=img;const sc=Math.min(1,max/Math.max(w,h));
+    const cw=Math.round(w*sc),ch=Math.round(h*sc);
+    const c=document.createElement("canvas");c.width=cw;c.height=ch;
+    c.getContext("2d").drawImage(img,0,0,cw,ch);URL.revokeObjectURL(url);
+    res({dataUrl:c.toDataURL("image/jpeg",0.82),w:cw,h:ch});};
+  img.onerror=()=>{URL.revokeObjectURL(url);res(null);};img.src=url;});}
+
+const view=document.getElementById("view"), scanfile=document.getElementById("scanfile"), artfile=document.getElementById("artfile");
+const $=id=>document.getElementById(id);
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
+function toast(m){const d=document.createElement("div");d.className="toast";d.textContent=m;document.body.appendChild(d);setTimeout(()=>d.remove(),3000);}
+function num(v,d){const n=parseFloat(v);return isFinite(n)?n:d;}
+function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
+
+/* ---------- OCR (Tesseract) ---------- */
+let _workerPromise=null, _progCb=null;
+async function getWorker(){
+  if(typeof Tesseract==="undefined")return null;
+  if(!_workerPromise)_workerPromise=Tesseract.createWorker("spa+eng",1,{logger:m=>{if(_progCb)_progCb(m);}});
+  try{return await _workerPromise;}catch(e){_workerPromise=null;return null;}
+}
+
+/* ---------- translation (free, auto-detect source) ---------- */
+async function translateOne(text,gt){
+  const q=encodeURIComponent(text);
+  try{
+    const r=await fetch(`https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=${gt}&dt=t&q=${q}`);
+    if(!r.ok)throw 0;const j=await r.json();
+    const out=(j[0]||[]).map(s=>s[0]).join("");if(out)return out;throw 0;
+  }catch(e){
+    const r2=await fetch(`https://api.mymemory.translated.net/get?q=${q}&langpair=${encodeURIComponent("Autodetect")}|${gt}`);
+    const j2=await r2.json();return (j2.responseData&&j2.responseData.translatedText)||text;
+  }
+}
+
+/* ---------------- home ---------------- */
+function home(){cur=null;const l=L();
+  const shelf=comics.map(c=>{
+    const first=c.panels.find(p=>p.img);
+    const cover=first?`<img src="${first.img}" alt="">`:`<div class="ph">💥</div>`;
+    return `<button class="ctile" data-id="${c.id}">
+      <div class="cmini">${cover}<span class="kind">${c.kind==="scan"?l.kScan:l.kMake}</span>
+        <span class="pg">${l.pagesN(c.panels.length)}</span></div>
+      <div class="meta"><span class="nm">${esc(c.title||(c.kind==="scan"?l.scanTitle:l.untitled))}</span>
+        <span class="del" data-del="${c.id}">${l.delete}</span></div></button>`;}).join("");
+  view.innerHTML=`<section class="screen">
+    <div class="doors">
+      <button class="door scan" id="d-scan"><span class="e">📸</span><span class="ti">${l.doorScanT}</span><span class="d">${l.doorScanD}</span></button>
+      <button class="door make" id="d-make"><span class="e">✏️</span><span class="ti">${l.doorMakeT}</span><span class="d">${l.doorMakeD}</span></button>
+    </div>
+    <div class="lib-h"><h3>${l.myC}</h3><span>${l.count(comics.length)}</span></div>
+    <div class="shelf">${shelf||`<div class="empty"><div class="big">📚</div>${l.none}</div>`}</div></section>`;
+  $("d-scan").onclick=()=>{toast(l.multiTip);scanfile.click();};
+  $("d-make").onclick=newMakeComic;
+  view.querySelectorAll("[data-id]").forEach(b=>b.onclick=e=>{if(e.target.dataset.del)return;openComic(b.dataset.id);});
+  view.querySelectorAll("[data-del]").forEach(b=>b.onclick=e=>{e.stopPropagation();
+    if(b.classList.contains("sure")){comics=comics.filter(x=>x.id!==b.dataset.del);saveC();home();}
+    else{b.classList.add("sure");b.textContent=l.sure;setTimeout(()=>{try{b.classList.remove("sure");b.textContent=l.delete;}catch(_){}} ,2500);}});
+}
+function openComic(id){cur=comics.find(c=>c.id===id);if(!cur)return home();
+  readLang="original";if(cur.kind==="make")editor();else reader();}
+
+/* ---------------- SCAN ---------------- */
+scanfile.onchange=async e=>{const files=[...e.target.files];scanfile.value="";if(!files.length)return;
+  cur={id:uid(),title:"",kind:"scan",ts:Date.now(),tr:{},panels:[]};
+  comics.unshift(cur);readLang="original";await scanFiles(files);};
+
+async function scanFiles(files){const l=L();
+  showLoading(l.scanning,l.firstTime);
+  const worker=await getWorker();
+  if(!worker){showError("🔌",l.noOCR);comics=comics.filter(c=>c!==cur);return;}
+  let idx=0;
+  for(const f of files){
+    idx++;
+    try{
+      const im=await processImg(f,1100);if(!im)continue;
+      _progCb=m=>{const pct=m&&m.status==="recognizing text"?Math.round(m.progress*100)+"%":"…";
+        showLoading(l.scanning,(files.length>1?idx+"/"+files.length+" · ":"")+pct);};
+      const {data}=await worker.recognize(im.dataUrl);
+      _progCb=null;
+      let blocks=(data.paragraphs&&data.paragraphs.length)?data.paragraphs:(data.lines||[]);
+      const bubbles=blocks.filter(b=>b&&b.text&&b.text.trim()&&b.bbox).map(b=>{
+        const bb=b.bbox;
+        return {id:uid(),text:b.text.trim().replace(/\s*\n\s*/g," "),cover:true,
+          x:clamp(bb.x0/im.w*100,0,98),y:clamp(bb.y0/im.h*100,0,98),
+          w:clamp((bb.x1-bb.x0)/im.w*100,4,100),h:clamp((bb.y1-bb.y0)/im.h*100,3,100)};
+      });
+      cur.panels.push({id:uid(),img:im.dataUrl,bubbles});
+      saveC();
+    }catch(err){_progCb=null;
+      if(cur.panels.length===0){comics=comics.filter(c=>c!==cur);showError("😕",l.errScan);return;}}
+  }
+  if(cur.panels.length===0){comics=comics.filter(c=>c!==cur);showError("📷",l.errScan);return;}
+  saveC();readLang="original";reader();
+}
+function parseArray(t){if(!t)return null;try{return JSON.parse(t);}catch(e){}const m=String(t).match(/\[[\s\S]*\]/);if(m){try{return JSON.parse(m[0]);}catch(e){}}return null;}
+
+/* ---------------- MAKE ---------------- */
+function newMakeComic(){cur={id:uid(),title:"",kind:"make",ts:Date.now(),tr:{},
+  panels:[{id:uid(),img:null,bubbles:[]}]};comics.unshift(cur);saveC();editor();}
+function editor(){const l=L();if(!cur)return home();
+  view.innerHTML=`<section class="screen">
+    <div class="bar"><button class="back" id="back">⌂</button>
+      <input class="ctitle" id="ctitle" placeholder="${l.titlePh}" maxlength="50" value="${esc(cur.title||"")}">
+      <button class="readbtn" id="read">${l.read}</button></div>
+    <div id="panels">${cur.panels.map((p,pi)=>editPanelHTML(p,pi)).join("")}</div>
+    <button class="addpanel" id="addpanel">${l.addPanel}</button>
+    <p class="tiphint">${l.tip}</p></section>`;
+  $("back").onclick=home;
+  $("ctitle").oninput=e=>{cur.title=e.target.value;saveC();};
+  $("read").onclick=()=>{readLang="original";reader();};
+  $("addpanel").onclick=()=>{cur.panels.push({id:uid(),img:null,bubbles:[]});saveC();editor();};
+  wireEditor();
+}
+function editPanelHTML(p,pi){const l=L();
+  const bubbles=p.bubbles.map((b,bi)=>madeBubbleHTML(b,pi,bi,false)).join("");
+  const art=p.img?`<img class="art" src="${p.img}" alt="">`:`<div class="placeholder">${esc(l.emptyPanel)}</div>`;
+  return `<div class="panel"><div class="canvas" data-canvas="${pi}">${art}${bubbles}</div>
+    <div class="panel-tools">
+      <button class="ptool" data-add-img="${pi}">${l.addImg}</button>
+      <button class="ptool" data-add-bubble="${pi}">${l.addBubble}</button>
+      <button class="ptool danger" data-del-panel="${pi}">${l.delPanel}</button></div></div>`;
+}
+function madeBubbleHTML(b,pi,bi,read){
+  const txt=read?bubbleTextFor(b):b.text;
+  const cls="bubble "+(b.type||"speak")+(txt?"":" empty");
+  const tail=(b.type==="shout")?"":`<span class="tail"></span>`;
+  return `<div class="${cls}" data-b="${pi}:${bi}" style="left:${b.x}%;top:${b.y}%">${esc(txt||"...")}${tail}</div>`;
+}
+function wireEditor(){
+  view.querySelectorAll("[data-add-img]").forEach(btn=>btn.onclick=()=>{artfile.dataset.pi=btn.dataset.addImg;artfile.click();});
+  view.querySelectorAll("[data-add-bubble]").forEach(btn=>btn.onclick=()=>{
+    const pi=+btn.dataset.addBubble;const b={id:uid(),x:28,y:18,text:"",type:"speak"};
+    cur.panels[pi].bubbles.push(b);saveC();editor();
+    editingBubble={pi,bi:cur.panels[pi].bubbles.length-1};openBubbleSheet();});
+  view.querySelectorAll("[data-del-panel]").forEach(btn=>btn.onclick=()=>{
+    const pi=+btn.dataset.delPanel;cur.panels.splice(pi,1);
+    if(cur.panels.length===0)cur.panels.push({id:uid(),img:null,bubbles:[]});saveC();editor();});
+  view.querySelectorAll(".canvas .bubble").forEach(makeBubbleInteractive);
+}
+artfile.onchange=async e=>{const f=e.target.files&&e.target.files[0];const pi=+artfile.dataset.pi;artfile.value="";
+  if(!f||isNaN(pi))return;const im=await processImg(f,900);if(!im)return;cur.panels[pi].img=im.dataUrl;saveC();editor();};
+
+function makeBubbleInteractive(el){const[pi,bi]=el.dataset.b.split(":").map(Number);
+  let sx,sy,oL,oT,moved,cw,ch;
+  el.addEventListener("pointerdown",ev=>{ev.preventDefault();const r=el.closest(".canvas").getBoundingClientRect();
+    cw=r.width;ch=r.height;sx=ev.clientX;sy=ev.clientY;oL=cur.panels[pi].bubbles[bi].x;oT=cur.panels[pi].bubbles[bi].y;
+    moved=false;el.setPointerCapture(ev.pointerId);el.style.cursor="grabbing";});
+  el.addEventListener("pointermove",ev=>{if(sx==null)return;const dx=ev.clientX-sx,dy=ev.clientY-sy;
+    if(Math.abs(dx)>4||Math.abs(dy)>4)moved=true;
+    let nx=clamp(oL+dx/cw*100,0,82),ny=clamp(oT+dy/ch*100,0,84);
+    el.style.left=nx+"%";el.style.top=ny+"%";cur.panels[pi].bubbles[bi].x=nx;cur.panels[pi].bubbles[bi].y=ny;});
+  el.addEventListener("pointerup",()=>{el.style.cursor="grab";if(sx==null)return;sx=null;
+    if(moved)saveC();else{editingBubble={pi,bi};openBubbleSheet();}});
+  el.addEventListener("pointercancel",()=>{sx=null;el.style.cursor="grab";});
+}
+function openBubbleSheet(){const l=L();const{pi,bi}=editingBubble;const b=cur.panels[pi].bubbles[bi];
+  const sheet=document.createElement("div");sheet.className="sheet";sheet.id="sheet";
+  sheet.innerHTML=`<div class="box"><h3>${l.bubbleEdit}</h3>
+    <textarea id="btext" maxlength="140" placeholder="${l.bubblePh}">${esc(b.text)}</textarea>
+    <div class="typerow">
+      <button data-type="speak" aria-pressed="${b.type==="speak"}"><span class="e">💬</span>${l.typeSpeak}</button>
+      <button data-type="think" aria-pressed="${b.type==="think"}"><span class="e">💭</span>${l.typeThink}</button>
+      <button data-type="shout" aria-pressed="${b.type==="shout"}"><span class="e">💥</span>${l.typeShout}</button></div>
+    <div class="row"><button class="sbtn del" id="bdel">🗑 ${l.delBubble}</button>
+      <button class="sbtn done" id="bdone">${l.done}</button></div></div>`;
+  document.body.appendChild(sheet);
+  const ta=$("btext");setTimeout(()=>ta.focus(),60);ta.oninput=()=>{b.text=ta.value;};
+  sheet.querySelectorAll("[data-type]").forEach(btn=>btn.onclick=()=>{b.type=btn.dataset.type;
+    sheet.querySelectorAll("[data-type]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.type===b.type));});
+  const finish=()=>{b.text=ta.value;cur.tr={};closeSheet();saveC();editor();};
+  $("bdel").onclick=()=>{cur.panels[pi].bubbles.splice(bi,1);cur.tr={};closeSheet();saveC();editor();};
+  $("bdone").onclick=finish;
+  sheet.addEventListener("click",e=>{if(e.target===sheet)finish();});
+}
+function closeSheet(){const s=$("sheet");if(s)s.remove();editingBubble=null;}
+
+/* ---------------- READER ---------------- */
+function bubbleTextFor(b){if(readLang==="original")return b.text;
+  const map=cur.tr[readLang];return(map&&map[b.id]!=null)?map[b.id]:b.text;}
+function reader(){const l=L();if(!cur)return home();
+  const chips=LANGS.map(lg=>`<button class="lang" data-lang="${lg.code}" aria-pressed="${readLang===lg.code}">
+    <span class="fl">${lg.fl}</span>${langLabel(lg.code)}</button>`).join("");
+  const backIcon=cur.kind==="make"?"✎":"⌂";
+  view.innerHTML=`<section class="screen">
+    <div class="bar"><button class="back" id="back">${backIcon}</button>
+      ${cur.kind==="scan"
+        ? `<input class="ctitle" id="rtitle" placeholder="${l.titlePh}" maxlength="50" value="${esc(cur.title||"")}">`
+        : `<div class="titledisp">${esc(cur.title||l.untitled)}</div>`}
+    </div>
+    <div class="langbar">${chips}</div>
+    <div id="trb"></div>
+    <div id="panels"></div></section>`;
+  $("back").onclick=()=>{if(cur.kind==="make")editor();else home();};
+  const rt=$("rtitle");if(rt)rt.oninput=e=>{cur.title=e.target.value;saveC();};
+  view.querySelectorAll("[data-lang]").forEach(b=>b.onclick=()=>chooseLang(b.dataset.lang));
+  renderPanels();updateBanner();
+}
+function renderPanels(){const box=$("panels");if(!box||!cur)return;
+  box.innerHTML=cur.panels.map((p,pi)=>readPanelHTML(p,pi)).join("");
+  requestAnimationFrame(()=>{box.querySelectorAll(".cover").forEach(fitCover);});
+}
+function readPanelHTML(p,pi){
+  if(cur.kind==="scan"){
+    const showCovers=readLang!=="original";
+    const covers=showCovers?p.bubbles.map(b=>{
+      const t=bubbleTextFor(b);
+      return `<div class="cover" style="left:${b.x}%;top:${b.y}%;width:${b.w}%;height:${b.h}%">${esc(t)}</div>`;
+    }).join(""):"";
+    const img=p.img?`<img src="${p.img}" alt="">`:"";
+    return `<div class="panel"><div class="scanwrap">${img}${covers}</div></div>`;
+  }else{
+    const bubbles=p.bubbles.map((b,bi)=>madeBubbleHTML(b,pi,bi,true)).join("");
+    const art=p.img?`<img class="art" src="${p.img}" alt="">`:"";
+    return `<div class="panel"><div class="canvas readcanvas">${art}${bubbles}</div></div>`;
+  }
+}
+function fitCover(el){let size=Math.max(9,el.clientHeight*0.52);el.style.fontSize=size+"px";
+  let guard=40;while((el.scrollHeight>el.clientHeight+1||el.scrollWidth>el.clientWidth+1)&&size>7&&guard-->0){
+    size-=0.5;el.style.fontSize=size+"px";}}
+function updateBanner(){const l=L();const box=$("trb");if(!box)return;
+  if(readLang==="original"){box.innerHTML=`<div class="trbanner">${cur.kind==="scan"?"📷 "+esc(l.readingOrig):"✍️ "+esc(l.pickLang)}</div>`;}
+  else{box.innerHTML=`<div class="trbanner">${esc(l.inLang(langLabel(readLang)))}</div>`;}}
+
+async function chooseLang(code){const l=L();
+  view.querySelectorAll("[data-lang]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.lang===code));
+  if(code==="original"){readLang=code;renderPanels();updateBanner();return;}
+  if(cur.tr[code]){readLang=code;renderPanels();updateBanner();return;}
+  const bubbles=[];cur.panels.forEach(p=>p.bubbles.forEach(b=>{if((b.text||"").trim())bubbles.push(b);}));
+  if(!bubbles.length){toast(l.noText);view.querySelectorAll("[data-lang]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.lang===readLang));return;}
+  const trb=$("trb");if(trb)trb.innerHTML=`<div class="trbanner"><span class="spin"></span>${esc(l.translating(langLabel(code)))}</div>`;
+  const gt=langByCode(code).gt;
+  try{
+    const map={};
+    for(const b of bubbles){map[b.id]=await translateOne(b.text,gt);}
+    cur.tr[code]=map;saveC();readLang=code;renderPanels();updateBanner();
+  }catch(err){if(trb)trb.innerHTML=`<div class="trbanner">😕 ${esc(l.errTr)}</div>`;}
+}
+
+/* ---------------- shared ---------------- */
+function showLoading(title,sub){view.innerHTML=`<section class="screen">
+  <div class="bar"><button class="back" id="back">⌂</button></div>
+  <div class="loading"><div class="bigspin"></div><b>${esc(title)}</b><span>${esc(sub||"")}</span></div></section>`;
+  $("back").onclick=home;}
+function showError(t,m){view.innerHTML=`<section class="screen">
+  <div class="bar"><button class="back" id="back">⌂</button></div>
+  <div class="err"><b>${esc(t)}</b>${esc(m)}</div></section>`;$("back").onclick=home;}
+
+/* ---------------- UI lang ---------------- */
+function applyUI(){const l=L();$("t-tag")&&($("t-tag").textContent=l.tag);
+  $("ui-es").setAttribute("aria-pressed",ui==="es");$("ui-en").setAttribute("aria-pressed",ui==="en");
+  if(!cur)home();else if(cur.kind==="make")editor();else reader();}
+$("ui-es").onclick=()=>{ui="es";try{localStorage.setItem(UKEY,"es");}catch(e){}applyUI();};
+$("ui-en").onclick=()=>{ui="en";try{localStorage.setItem(UKEY,"en");}catch(e){}applyUI();};
+
+loadC();applyUI();
+</script>
+</body>
+</html>

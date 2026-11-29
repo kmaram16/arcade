@@ -798,6 +798,22 @@
     "buildUrl": "https://kmaram16.github.io/music-kmm/"
   },
   {
+    "id": "genesis",
+    "name": "GENESIS",
+    "tagline": "6 inventos en 1: historia del mundo, dibuja música, planeta de ánimo, cápsula del futuro, dado de ideas y laboratorio de criaturas.",
+    "icon": "👑",
+    "accent": [
+      "#7c5cff",
+      "#38e8c8"
+    ],
+    "status": "ready",
+    "devPort": 5230,
+    "folder": "genesis",
+    "kind": "app",
+    "category": "Aprender",
+    "buildUrl": "https://kmaram16.github.io/genesis/"
+  },
+  {
     "id": "kmmcars",
     "name": "KMM Cars Models Drive",
     "tagline": "Juego de coches: carreras, ciudad, acrobacias y modo Batalla con misiles y bombas. Con volante y simulador. Para PC.",

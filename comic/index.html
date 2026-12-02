@@ -78,6 +78,9 @@
   .hero .say p{font-weight:600;font-size:.82rem;margin:7px 0 0;opacity:.96}
   .ownnote{margin:0 2px 20px;background:var(--accent-soft);border:2px dashed var(--ink);border-radius:12px;
     padding:9px 13px;font-size:.78rem;font-weight:600;text-align:center}
+  .homelang{display:block;margin:0 auto 18px;border:2.5px solid var(--ink);background:var(--yellow);color:#241700;
+    border-radius:999px;cursor:pointer;font-weight:800;font-size:.92rem;padding:11px 20px;box-shadow:2px 2px 0 var(--ink);font-family:var(--head)}
+  .homelang:active{transform:translate(2px,2px);box-shadow:0 0 0 var(--ink)}
   .doors{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0 24px}
   @media(max-width:460px){.doors{grid-template-columns:1fr}}
   .door{border:2.5px solid var(--ink);border-radius:var(--radius);cursor:pointer;padding:22px 16px;text-align:center;
@@ -330,6 +333,7 @@ const T={
    noText:"No encontré texto en esa foto.",tooBig:"La foto era grande; la guardé más pequeña.",
    multiTip:"Puedes elegir VARIAS fotos de una vez, una por página.",
    origWord:"Original",moreLangs:"🌍 Más idiomas",pickTitle:"Elige un idioma",searchLang:"Busca un idioma…",noLangFound:"No encontré ese idioma 🤔",
+   chooseYourLang:"Elige tu idioma",langsAll:"133 idiomas",yourLang:"Tu idioma",
    noOCR:"No se pudo cargar el lector. Revisa tu internet y recarga."},
  en:{tag:"Read real comics in 100+ languages · or make your own",
    doorScanT:"SCAN",doorScanD:"Photo of a real comic → in your language",
@@ -356,6 +360,7 @@ const T={
    noText:"I found no text in that photo.",tooBig:"The photo was big; saved it smaller.",
    multiTip:"You can pick SEVERAL photos at once, one per page.",
    origWord:"Original",moreLangs:"🌍 More languages",pickTitle:"Choose a language",searchLang:"Search a language…",noLangFound:"No language found 🤔",
+   chooseYourLang:"Choose your language",langsAll:"133 languages",yourLang:"Your language",
    noOCR:"Couldn't load the reader. Check your internet and reload."}
 };
 let ui="es"; const L=()=>T[ui];
@@ -364,7 +369,11 @@ try{const u=localStorage.getItem(UKEY);if(u==="en"||u==="es")ui=u;
     const pick=(q||a||"es").toLowerCase();ui=pick.startsWith("en")?"en":"es";}
 }catch(e){}
 
-let comics=[], cur=null, readLang="original", editingBubble=null, demoTimer=null;
+let comics=[], cur=null, readLang="original", editingBubble=null, demoTimer=null, defaultLang="original";
+try{const dl=localStorage.getItem("comicKMM.lang");if(dl)defaultLang=dl;}catch(e){}
+function hlLabel(){const l=L();return defaultLang==="original"?l.chooseYourLang+" · "+l.langsAll:l.yourLang+": "+langLabel(defaultLang);}
+function setDefaultLang(code){defaultLang=code;try{localStorage.setItem("comicKMM.lang",code);}catch(e){}
+  const el=document.getElementById("hl-label");if(el)el.textContent=hlLabel();}
 function stopDemo(){if(demoTimer){clearInterval(demoTimer);demoTimer=null;}}
 function startDemo(){stopDemo();let i=0;const b=document.getElementById("dbub"),f=document.getElementById("dflag");
   if(!b||!f)return;
@@ -433,6 +442,7 @@ function home(){cur=null;const l=L();
         <div class="say"><h2>${l.heroWow}</h2><p>${l.demoCap}</p></div>
       </div>
     </div>
+    <button class="homelang" id="homelang">🌍 <b id="hl-label">${hlLabel()}</b></button>
     <div class="doors">
       <button class="door scan" id="d-scan"><span class="e">📸</span><span class="ti">${l.doorScanT}</span><span class="d">${l.doorScanD}</span></button>
       <button class="door make" id="d-make"><span class="e">✏️</span><span class="ti">${l.doorMakeT}</span><span class="d">${l.doorMakeD}</span></button>
@@ -442,6 +452,7 @@ function home(){cur=null;const l=L();
     <div class="shelf">${shelf||`<div class="empty"><div class="big">📚</div>${l.none}</div>`}</div></section>`;
   $("d-scan").onclick=()=>{toast(l.multiTip);scanfile.click();};
   $("d-make").onclick=newMakeComic;
+  $("homelang").onclick=()=>openLangSheet(c=>setDefaultLang(c));
   view.querySelectorAll("[data-id]").forEach(b=>b.onclick=e=>{if(e.target.dataset.del)return;openComic(b.dataset.id);});
   view.querySelectorAll("[data-del]").forEach(b=>b.onclick=e=>{e.stopPropagation();
     if(b.classList.contains("sure")){comics=comics.filter(x=>x.id!==b.dataset.del);saveC();home();}
@@ -449,7 +460,9 @@ function home(){cur=null;const l=L();
   startDemo();
 }
 function openComic(id){cur=comics.find(c=>c.id===id);if(!cur)return home();
-  readLang="original";if(cur.kind==="make")editor();else reader();}
+  readLang=defaultLang||"original";
+  if(cur.kind==="make")editor();
+  else{reader();if(readLang!=="original")chooseLang(readLang);}}
 
 /* ---------------- SCAN ---------------- */
 scanfile.onchange=async e=>{const files=[...e.target.files];scanfile.value="";if(!files.length)return;
@@ -482,7 +495,7 @@ async function scanFiles(files){const l=L();
       if(cur.panels.length===0){comics=comics.filter(c=>c!==cur);showError("😕",l.errScan);return;}}
   }
   if(cur.panels.length===0){comics=comics.filter(c=>c!==cur);showError("📷",l.errScan);return;}
-  saveC();readLang="original";reader();
+  saveC();readLang=defaultLang||"original";reader();if(readLang!=="original")chooseLang(readLang);
 }
 function parseArray(t){if(!t)return null;try{return JSON.parse(t);}catch(e){}const m=String(t).match(/\[[\s\S]*\]/);if(m){try{return JSON.parse(m[0]);}catch(e){}}return null;}
 
@@ -587,10 +600,10 @@ function reader(){const l=L();if(!cur)return home();stopDemo();
   $("back").onclick=()=>{if(cur.kind==="make")editor();else home();};
   const rt=$("rtitle");if(rt)rt.oninput=e=>{cur.title=e.target.value;saveC();};
   view.querySelectorAll("[data-lang]").forEach(b=>b.onclick=()=>chooseLang(b.dataset.lang));
-  const ml=$("morelangs");if(ml)ml.onclick=openLangSheet;
+  const ml=$("morelangs");if(ml)ml.onclick=()=>openLangSheet(c=>chooseLang(c));
   renderPanels();updateBanner();
 }
-function openLangSheet(){const l=L();
+function openLangSheet(onPick){const l=L();
   const sheet=document.createElement("div");sheet.className="sheet";sheet.id="langsheet";
   sheet.innerHTML=`<div class="box"><h3>${l.pickTitle} <span class="lcount">(${LANGS.length})</span></h3>
     <input id="langq" placeholder="${l.searchLang}" autocomplete="off">
@@ -600,10 +613,13 @@ function openLangSheet(){const l=L();
   const draw=()=>{const term=(q.value||"").trim().toLowerCase();
     const items=LANGS.filter(x=>!term||x.es.toLowerCase().includes(term)||x.en.toLowerCase().includes(term)||x.code.toLowerCase().includes(term))
       .sort((a,b)=>langLabel(a.code).localeCompare(langLabel(b.code)));
-    list.innerHTML=items.length?items.map(x=>`<button class="lrow" data-lc="${x.code}">
-      <span class="lfl">${FLAGS[x.code]||"🌐"}</span><span>${esc(langLabel(x.code))}</span></button>`).join("")
-      :`<div class="lnone">${esc(l.noLangFound)}</div>`;
-    list.querySelectorAll("[data-lc]").forEach(btn=>btn.onclick=()=>{const c=btn.dataset.lc;closeLangSheet();chooseLang(c);});};
+    let html="";
+    if(!term)html+=`<button class="lrow" data-lc="original"><span class="lfl">✍️</span><span>${esc(l.origWord)}</span></button>`;
+    html+=items.map(x=>`<button class="lrow" data-lc="${x.code}">
+      <span class="lfl">${FLAGS[x.code]||"🌐"}</span><span>${esc(langLabel(x.code))}</span></button>`).join("");
+    if(!items.length&&term)html=`<div class="lnone">${esc(l.noLangFound)}</div>`;
+    list.innerHTML=html;
+    list.querySelectorAll("[data-lc]").forEach(btn=>btn.onclick=()=>{const c=btn.dataset.lc;closeLangSheet();onPick(c);});};
   q.addEventListener("input",draw);draw();setTimeout(()=>q.focus(),70);
   sheet.addEventListener("click",e=>{if(e.target===sheet)closeLangSheet();});
 }

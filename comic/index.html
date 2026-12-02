@@ -55,6 +55,29 @@
   .screen{animation:fade .25s ease}
   @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 
+  .hero{position:relative;border:3px solid var(--ink);border-radius:var(--radius);overflow:hidden;margin:18px 0 14px;
+    box-shadow:3px 3px 0 var(--ink);
+    background:
+      radial-gradient(circle at 10% 20%,rgba(255,255,255,.16) 0 2px,transparent 2px) 0 0/13px 13px,
+      linear-gradient(135deg,var(--accent2),#6a3ad0 55%,var(--accent))}
+  .hero .kick{position:absolute;top:10px;left:14px;z-index:2;background:var(--yellow);color:#241700;border:2px solid var(--ink);
+    border-radius:999px;font-family:var(--head);font-weight:700;font-size:.64rem;letter-spacing:.06em;padding:2px 9px;box-shadow:1.5px 1.5px 0 var(--ink)}
+  .hero .in{position:relative;padding:20px 18px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+  .hero .demo{flex:none;width:148px;max-width:44vw;aspect-ratio:1/1;position:relative;background:#fff;border:3px solid var(--ink);
+    border-radius:10px;box-shadow:2px 2px 0 var(--ink);overflow:hidden;margin-top:12px}
+  .hero .demo .guy{position:absolute;left:50%;bottom:-8px;transform:translateX(-50%);font-size:4.8rem;line-height:1;filter:drop-shadow(0 2px 2px rgba(0,0,0,.25))}
+  .hero .demo .dbub{position:absolute;top:8px;left:8px;right:10px;z-index:2;background:#fff;border:2.5px solid #111;border-radius:42%/50%;
+    padding:8px 6px;text-align:center;font-family:var(--comic);font-weight:700;color:#111;font-size:.92rem;line-height:1.05;min-height:42px;
+    display:flex;align-items:center;justify-content:center}
+  .hero .demo .dbub .tail{position:absolute;left:30%;bottom:-11px;width:15px;height:15px;background:#fff;border-right:2.5px solid #111;border-bottom:2.5px solid #111;transform:rotate(45deg)}
+  .hero .demo .dflag{position:absolute;bottom:6px;right:6px;z-index:2;font-size:1.45rem;background:rgba(255,255,255,.88);border-radius:8px;padding:0 3px;line-height:1.3}
+  .pop{animation:pop .42s ease}
+  @keyframes pop{0%{transform:scale(.55);opacity:.15}60%{transform:scale(1.1)}100%{transform:scale(1)}}
+  .hero .say{flex:1;min-width:150px;color:#fff;margin-top:12px}
+  .hero .say h2{font-family:var(--pow);font-size:1.75rem;line-height:1.02;letter-spacing:.02em;text-shadow:2px 2px 0 rgba(0,0,0,.28)}
+  .hero .say p{font-weight:600;font-size:.82rem;margin:7px 0 0;opacity:.96}
+  .ownnote{margin:0 2px 20px;background:var(--accent-soft);border:2px dashed var(--ink);border-radius:12px;
+    padding:9px 13px;font-size:.78rem;font-weight:600;text-align:center}
   .doors{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0 24px}
   @media(max-width:460px){.doors{grid-template-columns:1fr}}
   .door{border:2.5px solid var(--ink);border-radius:var(--radius);cursor:pointer;padding:22px 16px;text-align:center;
@@ -208,6 +231,11 @@ const LANGS=[
   {code:"hi",fl:"🇮🇳",es:"Hindi",en:"Hindi",gt:"hi"},
   {code:"ru",fl:"🇷🇺",es:"Ruso",en:"Russian",gt:"ru"},
 ];
+const DEMO=[
+  {fl:"🇪🇸",t:"¡HOLA, HÉROE!"},{fl:"🇬🇧",t:"HELLO, HERO!"},{fl:"🇫🇷",t:"SALUT, HÉROS !"},
+  {fl:"🇧🇷",t:"OLÁ, HERÓI!"},{fl:"🇩🇪",t:"HALLO, HELD!"},{fl:"🇮🇹",t:"CIAO, EROE!"},
+  {fl:"🇯🇵",t:"やあ、ヒーロー！"},{fl:"🇰🇷",t:"안녕, 영웅!"},{fl:"🇷🇺",t:"ПРИВЕТ, ГЕРОЙ!"}
+];
 
 const T={
  es:{tag:"Lee cómics reales en tu idioma · o haz el tuyo",
@@ -227,6 +255,9 @@ const T={
    readingOrig:"Cómic original ✍️ — toca una bandera para traducir",
    pickLang:"Toca una bandera para leerlo en otro idioma 🌍",
    inLang:n=>"En "+n+" 🌍",
+   heroKicker:"✨ NUEVO · KMM",heroWow:"¡El mismo cómic en TODOS los idiomas!",
+   demoCap:"👆 Mira: un globo cambiando de idioma solito. Tú puedes hacerlo con cómics de verdad.",
+   ownNote:"📖 Escanea solo cómics que TÚ tengas, para leerlos tú. Lo que creas es 100% tuyo. 🎨",
    errScan:"No pude leer esa foto. Prueba con más luz, más cerca y el texto derecho.",
    errTr:"No pude traducir ahora. Revisa el internet e intenta otra vez.",
    noText:"No encontré texto en esa foto.",tooBig:"La foto era grande; la guardé más pequeña.",
@@ -249,6 +280,9 @@ const T={
    readingOrig:"Original comic ✍️ — tap a flag to translate",
    pickLang:"Tap a flag to read it in another language 🌍",
    inLang:n=>"In "+n+" 🌍",
+   heroKicker:"✨ NEW · KMM",heroWow:"The SAME comic in EVERY language!",
+   demoCap:"👆 Watch: a bubble changing language by itself. You can do it with real comics.",
+   ownNote:"📖 Only scan comics YOU own, to read for yourself. What you make is 100% yours. 🎨",
    errScan:"I couldn't read that photo. Try more light, closer, and keep the text straight.",
    errTr:"Couldn't translate now. Check the internet and try again.",
    noText:"I found no text in that photo.",tooBig:"The photo was big; saved it smaller.",
@@ -261,7 +295,13 @@ try{const u=localStorage.getItem(UKEY);if(u==="en"||u==="es")ui=u;
     const pick=(q||a||"es").toLowerCase();ui=pick.startsWith("en")?"en":"es";}
 }catch(e){}
 
-let comics=[], cur=null, readLang="original", editingBubble=null;
+let comics=[], cur=null, readLang="original", editingBubble=null, demoTimer=null;
+function stopDemo(){if(demoTimer){clearInterval(demoTimer);demoTimer=null;}}
+function startDemo(){stopDemo();let i=0;const b=document.getElementById("dbub"),f=document.getElementById("dflag");
+  if(!b||!f)return;
+  const tick=()=>{const d=DEMO[i%DEMO.length];b.classList.remove("pop");f.classList.remove("pop");void b.offsetWidth;
+    b.innerHTML=esc(d.t)+'<span class="tail"></span>';f.textContent=d.fl;b.classList.add("pop");f.classList.add("pop");i++;};
+  tick();demoTimer=setInterval(tick,1700);}
 function loadC(){try{const r=localStorage.getItem(CKEY);if(r)comics=JSON.parse(r)||[];}catch(e){comics=[];}
   if(!Array.isArray(comics))comics=[];}
 function saveC(){try{localStorage.setItem(CKEY,JSON.stringify(comics));}catch(e){toast(L().tooBig);}}
@@ -316,10 +356,19 @@ function home(){cur=null;const l=L();
       <div class="meta"><span class="nm">${esc(c.title||(c.kind==="scan"?l.scanTitle:l.untitled))}</span>
         <span class="del" data-del="${c.id}">${l.delete}</span></div></button>`;}).join("");
   view.innerHTML=`<section class="screen">
+    <div class="hero">
+      <span class="kick">${l.heroKicker}</span>
+      <div class="in">
+        <div class="demo"><div class="dbub" id="dbub">¡HOLA!<span class="tail"></span></div>
+          <span class="guy">🦸</span><span class="dflag" id="dflag">🇪🇸</span></div>
+        <div class="say"><h2>${l.heroWow}</h2><p>${l.demoCap}</p></div>
+      </div>
+    </div>
     <div class="doors">
       <button class="door scan" id="d-scan"><span class="e">📸</span><span class="ti">${l.doorScanT}</span><span class="d">${l.doorScanD}</span></button>
       <button class="door make" id="d-make"><span class="e">✏️</span><span class="ti">${l.doorMakeT}</span><span class="d">${l.doorMakeD}</span></button>
     </div>
+    <div class="ownnote">${l.ownNote}</div>
     <div class="lib-h"><h3>${l.myC}</h3><span>${l.count(comics.length)}</span></div>
     <div class="shelf">${shelf||`<div class="empty"><div class="big">📚</div>${l.none}</div>`}</div></section>`;
   $("d-scan").onclick=()=>{toast(l.multiTip);scanfile.click();};
@@ -328,6 +377,7 @@ function home(){cur=null;const l=L();
   view.querySelectorAll("[data-del]").forEach(b=>b.onclick=e=>{e.stopPropagation();
     if(b.classList.contains("sure")){comics=comics.filter(x=>x.id!==b.dataset.del);saveC();home();}
     else{b.classList.add("sure");b.textContent=l.sure;setTimeout(()=>{try{b.classList.remove("sure");b.textContent=l.delete;}catch(_){}} ,2500);}});
+  startDemo();
 }
 function openComic(id){cur=comics.find(c=>c.id===id);if(!cur)return home();
   readLang="original";if(cur.kind==="make")editor();else reader();}
@@ -370,7 +420,7 @@ function parseArray(t){if(!t)return null;try{return JSON.parse(t);}catch(e){}con
 /* ---------------- MAKE ---------------- */
 function newMakeComic(){cur={id:uid(),title:"",kind:"make",ts:Date.now(),tr:{},
   panels:[{id:uid(),img:null,bubbles:[]}]};comics.unshift(cur);saveC();editor();}
-function editor(){const l=L();if(!cur)return home();
+function editor(){const l=L();if(!cur)return home();stopDemo();
   view.innerHTML=`<section class="screen">
     <div class="bar"><button class="back" id="back">⌂</button>
       <input class="ctitle" id="ctitle" placeholder="${l.titlePh}" maxlength="50" value="${esc(cur.title||"")}">
@@ -450,7 +500,7 @@ function closeSheet(){const s=$("sheet");if(s)s.remove();editingBubble=null;}
 /* ---------------- READER ---------------- */
 function bubbleTextFor(b){if(readLang==="original")return b.text;
   const map=cur.tr[readLang];return(map&&map[b.id]!=null)?map[b.id]:b.text;}
-function reader(){const l=L();if(!cur)return home();
+function reader(){const l=L();if(!cur)return home();stopDemo();
   const chips=LANGS.map(lg=>`<button class="lang" data-lang="${lg.code}" aria-pressed="${readLang===lg.code}">
     <span class="fl">${lg.fl}</span>${langLabel(lg.code)}</button>`).join("");
   const backIcon=cur.kind==="make"?"✎":"⌂";
@@ -510,11 +560,11 @@ async function chooseLang(code){const l=L();
 }
 
 /* ---------------- shared ---------------- */
-function showLoading(title,sub){view.innerHTML=`<section class="screen">
+function showLoading(title,sub){stopDemo();view.innerHTML=`<section class="screen">
   <div class="bar"><button class="back" id="back">⌂</button></div>
   <div class="loading"><div class="bigspin"></div><b>${esc(title)}</b><span>${esc(sub||"")}</span></div></section>`;
   $("back").onclick=home;}
-function showError(t,m){view.innerHTML=`<section class="screen">
+function showError(t,m){stopDemo();view.innerHTML=`<section class="screen">
   <div class="bar"><button class="back" id="back">⌂</button></div>
   <div class="err"><b>${esc(t)}</b>${esc(m)}</div></section>`;$("back").onclick=home;}
 

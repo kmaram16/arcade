@@ -121,6 +121,17 @@
     font-size:.82rem;padding:6px 11px;border-radius:999px;cursor:pointer;display:flex;align-items:center;gap:6px;white-space:nowrap}
   .lang[aria-pressed="true"]{background:var(--accent);color:#fff}
   .lang .fl{font-size:1rem}
+  .lang.pick{background:var(--yellow);color:#241700;font-weight:800}
+  .lcount{color:var(--muted);font-weight:600;font-size:.8rem}
+  #langq{width:100%;font:inherit;font-size:1rem;padding:11px 13px;border-radius:11px;border:2px solid var(--line);
+    background:var(--bg);color:var(--ink);outline:none;margin-bottom:10px}
+  #langq:focus-visible{border-color:var(--accent2)}
+  .langlist{max-height:48vh;overflow-y:auto;display:flex;flex-direction:column;gap:6px}
+  .lrow{display:flex;align-items:center;gap:11px;width:100%;text-align:left;border:2px solid var(--line);background:var(--bg);
+    color:var(--ink);border-radius:11px;cursor:pointer;padding:10px 13px;font-weight:700;font-size:.92rem}
+  .lrow:hover{border-color:var(--accent2);background:var(--accent-soft)}
+  .lrow .lfl{font-size:1.15rem}
+  .lnone{text-align:center;color:var(--muted);padding:18px}
   .trbanner{background:var(--accent-soft);border:2px solid var(--ink);border-radius:12px;padding:9px 13px;
     font-size:.82rem;font-weight:600;margin-bottom:14px;display:flex;align-items:center;gap:8px}
   .spin{width:17px;height:17px;border-radius:50%;border:2.5px solid var(--line);border-top-color:var(--accent);
@@ -216,20 +227,64 @@
 "use strict";
 const CKEY="comicKMM.comics.v1", UKEY="comicKMM.ui";
 
+const FLAGS={es:"🇪🇸",en:"🇬🇧",fr:"🇫🇷",pt:"🇧🇷",de:"🇩🇪",it:"🇮🇹",ja:"🇯🇵","zh-CN":"🇨🇳",ar:"🇸🇦",hi:"🇮🇳",ru:"🇷🇺",ko:"🇰🇷"};
+const QUICK=["es","en","fr","pt","de","it","ja","zh-CN","ar","hi","ru","ko"];
 const LANGS=[
-  {code:"original",fl:"✍️",es:"Original",en:"Original",gt:null},
-  {code:"es",fl:"🇪🇸",es:"Español",en:"Spanish",gt:"es"},
-  {code:"en",fl:"🇬🇧",es:"Inglés",en:"English",gt:"en"},
-  {code:"fr",fl:"🇫🇷",es:"Francés",en:"French",gt:"fr"},
-  {code:"de",fl:"🇩🇪",es:"Alemán",en:"German",gt:"de"},
-  {code:"it",fl:"🇮🇹",es:"Italiano",en:"Italian",gt:"it"},
-  {code:"pt",fl:"🇧🇷",es:"Portugués",en:"Portuguese",gt:"pt"},
-  {code:"zh",fl:"🇨🇳",es:"Chino",en:"Chinese",gt:"zh-CN"},
-  {code:"ja",fl:"🇯🇵",es:"Japonés",en:"Japanese",gt:"ja"},
-  {code:"ko",fl:"🇰🇷",es:"Coreano",en:"Korean",gt:"ko"},
-  {code:"ar",fl:"🇸🇦",es:"Árabe",en:"Arabic",gt:"ar"},
-  {code:"hi",fl:"🇮🇳",es:"Hindi",en:"Hindi",gt:"hi"},
-  {code:"ru",fl:"🇷🇺",es:"Ruso",en:"Russian",gt:"ru"},
+  {code:"af",es:"Afrikáans",en:"Afrikaans"},{code:"sq",es:"Albanés",en:"Albanian"},
+  {code:"am",es:"Amárico",en:"Amharic"},{code:"ar",es:"Árabe",en:"Arabic"},
+  {code:"hy",es:"Armenio",en:"Armenian"},{code:"az",es:"Azerbaiyano",en:"Azerbaijani"},
+  {code:"eu",es:"Euskera",en:"Basque"},{code:"be",es:"Bielorruso",en:"Belarusian"},
+  {code:"bn",es:"Bengalí",en:"Bengali"},{code:"bs",es:"Bosnio",en:"Bosnian"},
+  {code:"bg",es:"Búlgaro",en:"Bulgarian"},{code:"ca",es:"Catalán",en:"Catalan"},
+  {code:"ceb",es:"Cebuano",en:"Cebuano"},{code:"ny",es:"Chichewa",en:"Chichewa"},
+  {code:"zh-CN",es:"Chino",en:"Chinese"},{code:"zh-TW",es:"Chino tradicional",en:"Chinese (Traditional)"},
+  {code:"co",es:"Corso",en:"Corsican"},{code:"hr",es:"Croata",en:"Croatian"},
+  {code:"cs",es:"Checo",en:"Czech"},{code:"da",es:"Danés",en:"Danish"},
+  {code:"nl",es:"Neerlandés",en:"Dutch"},{code:"en",es:"Inglés",en:"English"},
+  {code:"eo",es:"Esperanto",en:"Esperanto"},{code:"et",es:"Estonio",en:"Estonian"},
+  {code:"tl",es:"Filipino",en:"Filipino"},{code:"fi",es:"Finés",en:"Finnish"},
+  {code:"fr",es:"Francés",en:"French"},{code:"fy",es:"Frisón",en:"Frisian"},
+  {code:"gl",es:"Gallego",en:"Galician"},{code:"ka",es:"Georgiano",en:"Georgian"},
+  {code:"de",es:"Alemán",en:"German"},{code:"el",es:"Griego",en:"Greek"},
+  {code:"gu",es:"Gujarati",en:"Gujarati"},{code:"ht",es:"Criollo haitiano",en:"Haitian Creole"},
+  {code:"ha",es:"Hausa",en:"Hausa"},{code:"haw",es:"Hawaiano",en:"Hawaiian"},
+  {code:"iw",es:"Hebreo",en:"Hebrew"},{code:"hi",es:"Hindi",en:"Hindi"},
+  {code:"hmn",es:"Hmong",en:"Hmong"},{code:"hu",es:"Húngaro",en:"Hungarian"},
+  {code:"is",es:"Islandés",en:"Icelandic"},{code:"ig",es:"Igbo",en:"Igbo"},
+  {code:"id",es:"Indonesio",en:"Indonesian"},{code:"ga",es:"Irlandés",en:"Irish"},
+  {code:"it",es:"Italiano",en:"Italian"},{code:"ja",es:"Japonés",en:"Japanese"},
+  {code:"jw",es:"Javanés",en:"Javanese"},{code:"kn",es:"Canarés",en:"Kannada"},
+  {code:"kk",es:"Kazajo",en:"Kazakh"},{code:"km",es:"Jemer",en:"Khmer"},
+  {code:"rw",es:"Kinyarwanda",en:"Kinyarwanda"},{code:"ko",es:"Coreano",en:"Korean"},
+  {code:"ku",es:"Kurdo",en:"Kurdish"},{code:"ky",es:"Kirguís",en:"Kyrgyz"},
+  {code:"lo",es:"Lao",en:"Lao"},{code:"la",es:"Latín",en:"Latin"},
+  {code:"lv",es:"Letón",en:"Latvian"},{code:"lt",es:"Lituano",en:"Lithuanian"},
+  {code:"lb",es:"Luxemburgués",en:"Luxembourgish"},{code:"mk",es:"Macedonio",en:"Macedonian"},
+  {code:"mg",es:"Malgache",en:"Malagasy"},{code:"ms",es:"Malayo",en:"Malay"},
+  {code:"ml",es:"Malayalam",en:"Malayalam"},{code:"mt",es:"Maltés",en:"Maltese"},
+  {code:"mi",es:"Maorí",en:"Maori"},{code:"mr",es:"Maratí",en:"Marathi"},
+  {code:"mn",es:"Mongol",en:"Mongolian"},{code:"my",es:"Birmano",en:"Burmese"},
+  {code:"ne",es:"Nepalí",en:"Nepali"},{code:"no",es:"Noruego",en:"Norwegian"},
+  {code:"or",es:"Odia",en:"Odia"},{code:"ps",es:"Pastún",en:"Pashto"},
+  {code:"fa",es:"Persa",en:"Persian"},{code:"pl",es:"Polaco",en:"Polish"},
+  {code:"pt",es:"Portugués",en:"Portuguese"},{code:"pa",es:"Panyabí",en:"Punjabi"},
+  {code:"ro",es:"Rumano",en:"Romanian"},{code:"ru",es:"Ruso",en:"Russian"},
+  {code:"sm",es:"Samoano",en:"Samoan"},{code:"gd",es:"Gaélico escocés",en:"Scots Gaelic"},
+  {code:"sr",es:"Serbio",en:"Serbian"},{code:"st",es:"Sesoto",en:"Sesotho"},
+  {code:"sn",es:"Shona",en:"Shona"},{code:"sd",es:"Sindhi",en:"Sindhi"},
+  {code:"si",es:"Cingalés",en:"Sinhala"},{code:"sk",es:"Eslovaco",en:"Slovak"},
+  {code:"sl",es:"Esloveno",en:"Slovenian"},{code:"so",es:"Somalí",en:"Somali"},
+  {code:"es",es:"Español",en:"Spanish"},{code:"su",es:"Sundanés",en:"Sundanese"},
+  {code:"sw",es:"Suajili",en:"Swahili"},{code:"sv",es:"Sueco",en:"Swedish"},
+  {code:"tg",es:"Tayiko",en:"Tajik"},{code:"ta",es:"Tamil",en:"Tamil"},
+  {code:"tt",es:"Tártaro",en:"Tatar"},{code:"te",es:"Telugu",en:"Telugu"},
+  {code:"th",es:"Tailandés",en:"Thai"},{code:"tr",es:"Turco",en:"Turkish"},
+  {code:"tk",es:"Turcomano",en:"Turkmen"},{code:"uk",es:"Ucraniano",en:"Ukrainian"},
+  {code:"ur",es:"Urdu",en:"Urdu"},{code:"ug",es:"Uigur",en:"Uyghur"},
+  {code:"uz",es:"Uzbeko",en:"Uzbek"},{code:"vi",es:"Vietnamita",en:"Vietnamese"},
+  {code:"cy",es:"Galés",en:"Welsh"},{code:"xh",es:"Xhosa",en:"Xhosa"},
+  {code:"yi",es:"Yidis",en:"Yiddish"},{code:"yo",es:"Yoruba",en:"Yoruba"},
+  {code:"zu",es:"Zulú",en:"Zulu"}
 ];
 const DEMO=[
   {fl:"🇪🇸",t:"¡HOLA, HÉROE!"},{fl:"🇬🇧",t:"HELLO, HERO!"},{fl:"🇫🇷",t:"SALUT, HÉROS !"},
@@ -238,7 +293,7 @@ const DEMO=[
 ];
 
 const T={
- es:{tag:"Lee cómics reales en tu idioma · o haz el tuyo",
+ es:{tag:"Lee cómics reales en 100+ idiomas · o haz el tuyo",
    doorScanT:"ESCANEAR",doorScanD:"Foto de un cómic real → en tu idioma",
    doorMakeT:"CREAR",doorMakeD:"Haz tu propio cómic",
    myC:"Mis cómics",count:n=>n===1?"1 cómic":n+" cómics",
@@ -262,8 +317,9 @@ const T={
    errTr:"No pude traducir ahora. Revisa el internet e intenta otra vez.",
    noText:"No encontré texto en esa foto.",tooBig:"La foto era grande; la guardé más pequeña.",
    multiTip:"Puedes elegir VARIAS fotos de una vez, una por página.",
+   origWord:"Original",moreLangs:"🌍 Más idiomas",pickTitle:"Elige un idioma",searchLang:"Busca un idioma…",noLangFound:"No encontré ese idioma 🤔",
    noOCR:"No se pudo cargar el lector. Revisa tu internet y recarga."},
- en:{tag:"Read real comics in your language · or make your own",
+ en:{tag:"Read real comics in 100+ languages · or make your own",
    doorScanT:"SCAN",doorScanD:"Photo of a real comic → in your language",
    doorMakeT:"MAKE",doorMakeD:"Make your own comic",
    myC:"My comics",count:n=>n===1?"1 comic":n+" comics",
@@ -287,6 +343,7 @@ const T={
    errTr:"Couldn't translate now. Check the internet and try again.",
    noText:"I found no text in that photo.",tooBig:"The photo was big; saved it smaller.",
    multiTip:"You can pick SEVERAL photos at once, one per page.",
+   origWord:"Original",moreLangs:"🌍 More languages",pickTitle:"Choose a language",searchLang:"Search a language…",noLangFound:"No language found 🤔",
    noOCR:"Couldn't load the reader. Check your internet and reload."}
 };
 let ui="es"; const L=()=>T[ui];
@@ -306,8 +363,8 @@ function loadC(){try{const r=localStorage.getItem(CKEY);if(r)comics=JSON.parse(r
   if(!Array.isArray(comics))comics=[];}
 function saveC(){try{localStorage.setItem(CKEY,JSON.stringify(comics));}catch(e){toast(L().tooBig);}}
 function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6);}
-function langByCode(c){return LANGS.find(l=>l.code===c)||LANGS[0];}
-function langLabel(c){const l=langByCode(c);return ui==="en"?l.en:l.es;}
+function langByCode(c){return LANGS.find(l=>l.code===c)||{code:c,es:c,en:c};}
+function langLabel(c){if(c==="original")return L().origWord;const l=langByCode(c);return ui==="en"?l.en:l.es;}
 
 function processImg(file,max){return new Promise(res=>{const img=new Image();const url=URL.createObjectURL(file);
   img.onload=()=>{let{width:w,height:h}=img;const sc=Math.min(1,max/Math.max(w,h));
@@ -501,8 +558,10 @@ function closeSheet(){const s=$("sheet");if(s)s.remove();editingBubble=null;}
 function bubbleTextFor(b){if(readLang==="original")return b.text;
   const map=cur.tr[readLang];return(map&&map[b.id]!=null)?map[b.id]:b.text;}
 function reader(){const l=L();if(!cur)return home();stopDemo();
-  const chips=LANGS.map(lg=>`<button class="lang" data-lang="${lg.code}" aria-pressed="${readLang===lg.code}">
-    <span class="fl">${lg.fl}</span>${langLabel(lg.code)}</button>`).join("");
+  const quick=QUICK.map(code=>`<button class="lang" data-lang="${code}" aria-pressed="${readLang===code}">
+    <span class="fl">${FLAGS[code]||"🌐"}</span>${langLabel(code)}</button>`).join("");
+  const chips=`<button class="lang" data-lang="original" aria-pressed="${readLang==='original'}"><span class="fl">✍️</span>${l.origWord}</button>`+
+    quick+`<button class="lang pick" id="morelangs">${l.moreLangs}</button>`;
   const backIcon=cur.kind==="make"?"✎":"⌂";
   view.innerHTML=`<section class="screen">
     <div class="bar"><button class="back" id="back">${backIcon}</button>
@@ -516,8 +575,27 @@ function reader(){const l=L();if(!cur)return home();stopDemo();
   $("back").onclick=()=>{if(cur.kind==="make")editor();else home();};
   const rt=$("rtitle");if(rt)rt.oninput=e=>{cur.title=e.target.value;saveC();};
   view.querySelectorAll("[data-lang]").forEach(b=>b.onclick=()=>chooseLang(b.dataset.lang));
+  const ml=$("morelangs");if(ml)ml.onclick=openLangSheet;
   renderPanels();updateBanner();
 }
+function openLangSheet(){const l=L();
+  const sheet=document.createElement("div");sheet.className="sheet";sheet.id="langsheet";
+  sheet.innerHTML=`<div class="box"><h3>${l.pickTitle} <span class="lcount">(${LANGS.length})</span></h3>
+    <input id="langq" placeholder="${l.searchLang}" autocomplete="off">
+    <div class="langlist" id="langlist"></div></div>`;
+  document.body.appendChild(sheet);
+  const q=$("langq"),list=$("langlist");
+  const draw=()=>{const term=(q.value||"").trim().toLowerCase();
+    const items=LANGS.filter(x=>!term||x.es.toLowerCase().includes(term)||x.en.toLowerCase().includes(term)||x.code.toLowerCase().includes(term))
+      .sort((a,b)=>langLabel(a.code).localeCompare(langLabel(b.code)));
+    list.innerHTML=items.length?items.map(x=>`<button class="lrow" data-lc="${x.code}">
+      <span class="lfl">${FLAGS[x.code]||"🌐"}</span><span>${esc(langLabel(x.code))}</span></button>`).join("")
+      :`<div class="lnone">${esc(l.noLangFound)}</div>`;
+    list.querySelectorAll("[data-lc]").forEach(btn=>btn.onclick=()=>{const c=btn.dataset.lc;closeLangSheet();chooseLang(c);});};
+  q.addEventListener("input",draw);draw();setTimeout(()=>q.focus(),70);
+  sheet.addEventListener("click",e=>{if(e.target===sheet)closeLangSheet();});
+}
+function closeLangSheet(){const s=$("langsheet");if(s)s.remove();}
 function renderPanels(){const box=$("panels");if(!box||!cur)return;
   box.innerHTML=cur.panels.map((p,pi)=>readPanelHTML(p,pi)).join("");
   requestAnimationFrame(()=>{box.querySelectorAll(".cover").forEach(fitCover);});
@@ -551,7 +629,7 @@ async function chooseLang(code){const l=L();
   const bubbles=[];cur.panels.forEach(p=>p.bubbles.forEach(b=>{if((b.text||"").trim())bubbles.push(b);}));
   if(!bubbles.length){toast(l.noText);view.querySelectorAll("[data-lang]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.lang===readLang));return;}
   const trb=$("trb");if(trb)trb.innerHTML=`<div class="trbanner"><span class="spin"></span>${esc(l.translating(langLabel(code)))}</div>`;
-  const gt=langByCode(code).gt;
+  const gt=code;
   try{
     const map={};
     for(const b of bubbles){map[b.id]=await translateOne(b.text,gt);}

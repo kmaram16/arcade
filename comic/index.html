@@ -163,6 +163,13 @@
   .bubble.shout .tail{display:none}
   .bubble.empty{color:#999}
   .readcanvas .bubble{cursor:default}
+  .aloud{border:2px solid var(--ink);background:var(--yellow);color:#241700;border-radius:10px;cursor:pointer;
+    padding:8px 13px;font-weight:800;font-size:.85rem;flex:none;box-shadow:1.5px 1.5px 0 var(--ink);white-space:nowrap}
+  .aloud.on{background:var(--accent);color:#fff}
+  .aloud:active{transform:translate(1px,1px);box-shadow:0 0 0 var(--ink)}
+  .bubble.speaking,.cover.speaking{outline:3px solid var(--accent);outline-offset:1px;
+    box-shadow:0 0 0 5px var(--yellow),0 0 18px 2px rgba(226,59,85,.5);z-index:5;animation:talk .5s ease infinite alternate}
+  @keyframes talk{from{transform:scale(1)}to{transform:scale(1.05)}}
 
   .cover{position:absolute;background:#fff;border-radius:7px;display:flex;align-items:center;justify-content:center;
     text-align:center;font-family:var(--comic);font-weight:700;color:#111;overflow:hidden;padding:2px 3px;
@@ -334,6 +341,7 @@ const T={
    multiTip:"Puedes elegir VARIAS fotos de una vez, una por página.",
    origWord:"Original",moreLangs:"🌍 Más idiomas",pickTitle:"Elige un idioma",searchLang:"Busca un idioma…",noLangFound:"No encontré ese idioma 🤔",
    chooseYourLang:"Elige tu idioma",langsAll:"133 idiomas",yourLang:"Tu idioma",
+   readAloud:"Leer en voz alta",stopAloud:"Parar",noSpeak:"Este aparato no puede leer en voz alta 🔇",
    noOCR:"No se pudo cargar el lector. Revisa tu internet y recarga."},
  en:{tag:"Read real comics in 100+ languages · or make your own",
    doorScanT:"SCAN",doorScanD:"Photo of a real comic → in your language",
@@ -361,6 +369,7 @@ const T={
    multiTip:"You can pick SEVERAL photos at once, one per page.",
    origWord:"Original",moreLangs:"🌍 More languages",pickTitle:"Choose a language",searchLang:"Search a language…",noLangFound:"No language found 🤔",
    chooseYourLang:"Choose your language",langsAll:"133 languages",yourLang:"Your language",
+   readAloud:"Read aloud",stopAloud:"Stop",noSpeak:"This device can't read aloud 🔇",
    noOCR:"Couldn't load the reader. Check your internet and reload."}
 };
 let ui="es"; const L=()=>T[ui];
@@ -369,7 +378,7 @@ try{const u=localStorage.getItem(UKEY);if(u==="en"||u==="es")ui=u;
     const pick=(q||a||"es").toLowerCase();ui=pick.startsWith("en")?"en":"es";}
 }catch(e){}
 
-let comics=[], cur=null, readLang="original", editingBubble=null, demoTimer=null, defaultLang="original";
+let comics=[], cur=null, readLang="original", editingBubble=null, demoTimer=null, defaultLang="original", speakOn=false, speakEls=[];
 try{const dl=localStorage.getItem("comicKMM.lang");if(dl)defaultLang=dl;}catch(e){}
 function hlLabel(){const l=L();return defaultLang==="original"?l.chooseYourLang+" · "+l.langsAll:l.yourLang+": "+langLabel(defaultLang);}
 function setDefaultLang(code){defaultLang=code;try{localStorage.setItem("comicKMM.lang",code);}catch(e){}
@@ -423,8 +432,43 @@ async function translateOne(text,gt){
   }
 }
 
+/* ---------- read aloud (free device voice) ---------- */
+const SPEAK_MAP={"zh-CN":"zh-CN","zh-TW":"zh-TW",iw:"he",jw:"jv",tl:"fil","mni-Mtei":"mni",ckb:"ku"};
+let _voices=[];
+function loadVoices(){try{_voices=speechSynthesis.getVoices()||[];}catch(e){_voices=[];}}
+const _speakOK=typeof window!=="undefined"&&"speechSynthesis" in window;
+if(_speakOK){loadVoices();try{speechSynthesis.onvoiceschanged=loadVoices;}catch(e){}}
+function voiceFor(lang){if(!_voices.length)loadVoices();const t=lang.toLowerCase(),base=t.split("-")[0];
+  return _voices.find(v=>v.lang&&v.lang.toLowerCase()===t)||_voices.find(v=>v.lang&&v.lang.toLowerCase().startsWith(base))||null;}
+function stopSpeak(){speakOn=false;if(_speakOK){try{speechSynthesis.cancel();}catch(e){}}
+  speakEls.forEach(el=>el&&el.classList.remove("speaking"));speakEls=[];
+  const b=$("readaloud");if(b){b.classList.remove("on");b.innerHTML="🔊 "+L().readAloud;}}
+function startSpeak(){const l=L();
+  if(!_speakOK){toast(l.noSpeak);return;}
+  const items=[];cur.panels.forEach(p=>p.bubbles.forEach(b=>{const t=(bubbleTextFor(b)||"").trim();if(t)items.push(t);}));
+  if(!items.length){toast(l.noText);return;}
+  const box=$("panels");let els=box?[...box.querySelectorAll(cur.kind==="scan"?".cover":".bubble")]:[];
+  if(els.length!==items.length)els=items.map(()=>null);
+  speakEls=els;speakOn=true;
+  const btn=$("readaloud");if(btn){btn.classList.add("on");btn.innerHTML="⏹ "+l.stopAloud;}
+  const lang=readLang==="original"?(ui==="en"?"en-US":"es-ES"):(SPEAK_MAP[readLang]||readLang);
+  const voice=voiceFor(lang);
+  try{speechSynthesis.cancel();}catch(e){}
+  let i=0;
+  const next=()=>{if(!speakOn)return;
+    if(i>0&&els[i-1])els[i-1].classList.remove("speaking");
+    if(i>=items.length){stopSpeak();return;}
+    const el=els[i];if(el){el.classList.add("speaking");try{el.scrollIntoView({block:"center",behavior:"smooth"});}catch(e){}}
+    const u=new SpeechSynthesisUtterance(items[i]);
+    if(voice){u.voice=voice;u.lang=voice.lang;}else{u.lang=lang;}
+    u.rate=.95;u.pitch=1.05;
+    u.onend=()=>{i++;next();};u.onerror=()=>{i++;next();};
+    try{speechSynthesis.speak(u);}catch(e){i++;next();}};
+  next();}
+function toggleSpeak(){if(speakOn)stopSpeak();else startSpeak();}
+
 /* ---------------- home ---------------- */
-function home(){cur=null;const l=L();
+function home(){cur=null;stopSpeak();const l=L();
   const shelf=comics.map(c=>{
     const first=c.panels.find(p=>p.img);
     const cover=first?`<img src="${first.img}" alt="">`:`<div class="ph">💥</div>`;
@@ -502,7 +546,7 @@ function parseArray(t){if(!t)return null;try{return JSON.parse(t);}catch(e){}con
 /* ---------------- MAKE ---------------- */
 function newMakeComic(){cur={id:uid(),title:"",kind:"make",ts:Date.now(),tr:{},
   panels:[{id:uid(),img:null,bubbles:[]}]};comics.unshift(cur);saveC();editor();}
-function editor(){const l=L();if(!cur)return home();stopDemo();
+function editor(){const l=L();if(!cur)return home();stopDemo();stopSpeak();
   view.innerHTML=`<section class="screen">
     <div class="bar"><button class="back" id="back">⌂</button>
       <input class="ctitle" id="ctitle" placeholder="${l.titlePh}" maxlength="50" value="${esc(cur.title||"")}">
@@ -582,7 +626,7 @@ function closeSheet(){const s=$("sheet");if(s)s.remove();editingBubble=null;}
 /* ---------------- READER ---------------- */
 function bubbleTextFor(b){if(readLang==="original")return b.text;
   const map=cur.tr[readLang];return(map&&map[b.id]!=null)?map[b.id]:b.text;}
-function reader(){const l=L();if(!cur)return home();stopDemo();
+function reader(){const l=L();if(!cur)return home();stopDemo();stopSpeak();
   const quick=QUICK.map(code=>`<button class="lang" data-lang="${code}" aria-pressed="${readLang===code}">
     <span class="fl">${FLAGS[code]||"🌐"}</span>${langLabel(code)}</button>`).join("");
   const chips=`<button class="lang" data-lang="original" aria-pressed="${readLang==='original'}"><span class="fl">✍️</span>${l.origWord}</button>`+
@@ -593,6 +637,7 @@ function reader(){const l=L();if(!cur)return home();stopDemo();
       ${cur.kind==="scan"
         ? `<input class="ctitle" id="rtitle" placeholder="${l.titlePh}" maxlength="50" value="${esc(cur.title||"")}">`
         : `<div class="titledisp">${esc(cur.title||l.untitled)}</div>`}
+      <button class="aloud" id="readaloud">🔊 ${l.readAloud}</button>
     </div>
     <div class="langbar">${chips}</div>
     <div id="trb"></div>
@@ -601,6 +646,7 @@ function reader(){const l=L();if(!cur)return home();stopDemo();
   const rt=$("rtitle");if(rt)rt.oninput=e=>{cur.title=e.target.value;saveC();};
   view.querySelectorAll("[data-lang]").forEach(b=>b.onclick=()=>chooseLang(b.dataset.lang));
   const ml=$("morelangs");if(ml)ml.onclick=()=>openLangSheet(c=>chooseLang(c));
+  const ra=$("readaloud");if(ra)ra.onclick=toggleSpeak;
   renderPanels();updateBanner();
 }
 function openLangSheet(onPick){const l=L();
@@ -650,7 +696,7 @@ function updateBanner(){const l=L();const box=$("trb");if(!box)return;
   if(readLang==="original"){box.innerHTML=`<div class="trbanner">${cur.kind==="scan"?"📷 "+esc(l.readingOrig):"✍️ "+esc(l.pickLang)}</div>`;}
   else{box.innerHTML=`<div class="trbanner">${esc(l.inLang(langLabel(readLang)))}</div>`;}}
 
-async function chooseLang(code){const l=L();
+async function chooseLang(code){const l=L();stopSpeak();
   view.querySelectorAll("[data-lang]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.lang===code));
   if(code==="original"){readLang=code;renderPanels();updateBanner();return;}
   if(cur.tr[code]){readLang=code;renderPanels();updateBanner();return;}
@@ -666,11 +712,11 @@ async function chooseLang(code){const l=L();
 }
 
 /* ---------------- shared ---------------- */
-function showLoading(title,sub){stopDemo();view.innerHTML=`<section class="screen">
+function showLoading(title,sub){stopDemo();stopSpeak();view.innerHTML=`<section class="screen">
   <div class="bar"><button class="back" id="back">⌂</button></div>
   <div class="loading"><div class="bigspin"></div><b>${esc(title)}</b><span>${esc(sub||"")}</span></div></section>`;
   $("back").onclick=home;}
-function showError(t,m){stopDemo();view.innerHTML=`<section class="screen">
+function showError(t,m){stopDemo();stopSpeak();view.innerHTML=`<section class="screen">
   <div class="bar"><button class="back" id="back">⌂</button></div>
   <div class="err"><b>${esc(t)}</b>${esc(m)}</div></section>`;$("back").onclick=home;}
 
@@ -680,6 +726,9 @@ function applyUI(){const l=L();$("t-tag")&&($("t-tag").textContent=l.tag);
   if(!cur)home();else if(cur.kind==="make")editor();else reader();}
 $("ui-es").onclick=()=>{ui="es";try{localStorage.setItem(UKEY,"es");}catch(e){}applyUI();};
 $("ui-en").onclick=()=>{ui="en";try{localStorage.setItem(UKEY,"en");}catch(e){}applyUI();};
+
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&speakOn)stopSpeak();});
+window.addEventListener("pagehide",()=>{if(speakOn)stopSpeak();});
 
 loadC();applyUI();
 </script>

@@ -348,6 +348,7 @@ const T={
    chooseYourLang:"Elige tu idioma",langsAll:"133 idiomas",yourLang:"Tu idioma",
    readAloud:"Leer en voz alta",stopAloud:"Parar",noSpeak:"Este aparato no puede leer en voz alta 🔇",
    speedSlow:"Lento",speedNormal:"Normal",speedFast:"Rápido",tapHint:"👆 Toca un globo para oírlo",
+   savePic:"Guardar foto",sharePic:"Compartir",savingPic:"Creando la imagen… 🎨",savedPic:"¡Guardado! Mira tus descargas 📥",saveErr:"No pude crear la imagen 😕",
    noOCR:"No se pudo cargar el lector. Revisa tu internet y recarga."},
  en:{tag:"Read real comics in 100+ languages · or make your own",
    doorScanT:"SCAN",doorScanD:"Photo of a real comic → in your language",
@@ -377,6 +378,7 @@ const T={
    chooseYourLang:"Choose your language",langsAll:"133 languages",yourLang:"Your language",
    readAloud:"Read aloud",stopAloud:"Stop",noSpeak:"This device can't read aloud 🔇",
    speedSlow:"Slow",speedNormal:"Normal",speedFast:"Fast",tapHint:"👆 Tap a bubble to hear it",
+   savePic:"Save photo",sharePic:"Share",savingPic:"Making the picture… 🎨",savedPic:"Saved! Check your downloads 📥",saveErr:"Couldn't make the picture 😕",
    noOCR:"Couldn't load the reader. Check your internet and reload."}
 };
 let ui="es"; const L=()=>T[ui];
@@ -669,6 +671,7 @@ function reader(){const l=L();if(!cur)return home();stopDemo();stopSpeak();
       ${cur.kind==="scan"
         ? `<input class="ctitle" id="rtitle" placeholder="${l.titlePh}" maxlength="50" value="${esc(cur.title||"")}">`
         : `<div class="titledisp">${esc(cur.title||l.untitled)}</div>`}
+      <button class="readbtn" id="savepic">${navigator.share?("📤 "+l.sharePic):("💾 "+l.savePic)}</button>
     </div>
     <div class="langbar">${chips}</div>
     <div class="listenbar">
@@ -684,6 +687,7 @@ function reader(){const l=L();if(!cur)return home();stopDemo();stopSpeak();
   const ml=$("morelangs");if(ml)ml.onclick=()=>openLangSheet(c=>chooseLang(c));
   const ra=$("readaloud");if(ra)ra.onclick=toggleSpeak;
   const sp=$("speed");if(sp)sp.onclick=cycleSpeed;
+  const svp=$("savepic");if(svp)svp.onclick=savePicture;
   renderPanels();updateBanner();
 }
 function openLangSheet(onPick){const l=L();
@@ -748,6 +752,66 @@ async function chooseLang(code){const l=L();stopSpeak();
     cur.tr[code]=map;saveC();readLang=code;renderPanels();updateBanner();
   }catch(err){if(trb)trb.innerHTML=`<div class="trbanner">😕 ${esc(l.errTr)}</div>`;}
 }
+
+/* ---------- save / share the comic as a picture ---------- */
+function loadImg(src){return new Promise(res=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>res(null);im.src=src;});}
+function wrapLines(ctx,text,maxW){const words=String(text).split(/\s+/);const lines=[];let line="";
+  for(const w of words){const t=line?line+" "+w:w;if(ctx.measureText(t).width<=maxW||!line)line=t;else{lines.push(line);line=w;}}
+  if(line)lines.push(line);return lines;}
+function roundRect(ctx,x,y,w,h,r){r=Math.min(r,w/2,h/2);ctx.beginPath();ctx.moveTo(x+r,y);
+  ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
+function drawBoxText(ctx,text,x,y,w,h){ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillStyle="#111";
+  for(let size=Math.max(10,Math.floor(h*0.5));size>=8;size--){
+    ctx.font="700 "+size+'px "Comic Neue","Comic Sans MS",system-ui,sans-serif';
+    const lines=wrapLines(ctx,text,w*0.9),lh=size*1.14;
+    if(lines.length*lh<=h*0.96&&lines.every(ln=>ctx.measureText(ln).width<=w*0.96)){
+      let cy=y+h/2-(lines.length*lh)/2+lh/2;lines.forEach(ln=>{ctx.fillText(ln,x+w/2,cy);cy+=lh;});return;}}
+  ctx.font='700 8px "Comic Neue",system-ui,sans-serif';const lines=wrapLines(ctx,text,w*0.9),lh=9;
+  let cy=y+h/2-(lines.length*lh)/2+lh/2;lines.forEach(ln=>{ctx.fillText(ln,x+w/2,cy);cy+=lh;});}
+async function renderComicToCanvas(){const GAP=16,PAD=16,MAXW=900;
+  const parts=[];
+  for(const p of cur.panels){let W=MAXW,H=Math.round(MAXW*0.75),img=null;
+    if(p.img){img=await loadImg(p.img);if(img&&img.naturalWidth){const sc=Math.min(1,MAXW/img.naturalWidth);
+      W=Math.round(img.naturalWidth*sc);H=Math.round(img.naturalHeight*sc);}}
+    parts.push({p,img,W,H});}
+  const cw=Math.max(320,...parts.map(x=>x.W));
+  const totalH=parts.reduce((s,x)=>s+x.H,0)+GAP*Math.max(0,parts.length-1)+PAD*2+24;
+  const c=document.createElement("canvas");c.width=cw+PAD*2;c.height=totalH;
+  const ctx=c.getContext("2d");ctx.fillStyle="#fff";ctx.fillRect(0,0,c.width,c.height);
+  let oy=PAD;
+  for(const {p,img,W,H} of parts){const ox=PAD+Math.round((cw-W)/2);
+    if(img)ctx.drawImage(img,ox,oy,W,H);else{ctx.fillStyle="#eee";ctx.fillRect(ox,oy,W,H);}
+    const bw2=Math.max(3,W*0.006);ctx.lineWidth=bw2;ctx.strokeStyle="#111";
+    ctx.strokeRect(ox+bw2/2,oy+bw2/2,W-bw2,H-bw2);
+    if(cur.kind==="scan"){
+      if(readLang!=="original")p.bubbles.forEach(b=>{const t=bubbleTextFor(b);if(!t)return;
+        const bx=ox+b.x/100*W,by=oy+b.y/100*H,bw=b.w/100*W,bh=b.h/100*H;
+        ctx.fillStyle="#fff";roundRect(ctx,bx,by,bw,bh,Math.min(bw,bh)*0.18);ctx.fill();
+        drawBoxText(ctx,t,bx,by,bw,bh);});
+    }else{
+      p.bubbles.forEach(b=>{const t=bubbleTextFor(b)||"...";
+        const bx=ox+b.x/100*W,by=oy+b.y/100*H;const boxW=Math.min(W*0.5,ox+W-bx-6);
+        const fs=Math.round(W*0.032);ctx.font="700 "+fs+'px "Comic Neue",system-ui,sans-serif';
+        const lines=wrapLines(ctx,t,boxW*0.82);const boxH=Math.max(fs*2,lines.length*fs*1.2+fs*0.9);
+        ctx.fillStyle=b.type==="shout"?"#ffd23e":"#fff";ctx.strokeStyle="#111";ctx.lineWidth=Math.max(2,W*0.005);
+        roundRect(ctx,bx,by,boxW,boxH,b.type==="think"?boxH*0.5:boxH*0.28);ctx.fill();ctx.stroke();
+        drawBoxText(ctx,t,bx,by,boxW,boxH);});}
+    oy+=H+GAP;}
+  ctx.fillStyle="rgba(0,0,0,.4)";ctx.textAlign="right";ctx.textBaseline="bottom";
+  ctx.font='700 13px system-ui,sans-serif';ctx.fillText("Comic KMM",c.width-PAD,c.height-6);
+  return c;}
+async function savePicture(){const l=L();if(!cur)return;stopSpeak();toast(l.savingPic);
+  let canvas;try{canvas=await renderComicToCanvas();}catch(e){toast(l.saveErr);return;}
+  canvas.toBlob(async blob=>{if(!blob){toast(l.saveErr);return;}
+    const name=((cur.title||l.untitled).replace(/[^\w\- ]+/g,"").trim()||"ComicKMM")+".png";
+    try{const file=new File([blob],name,{type:"image/png"});
+      if(navigator.canShare&&navigator.canShare({files:[file]})){
+        try{await navigator.share({files:[file],title:cur.title||"Comic KMM"});return;}
+        catch(e){if(e&&e.name==="AbortError")return;}}}catch(e){}
+    const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download=name;
+    document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);
+    toast(l.savedPic);
+  },"image/png");}
 
 /* ---------------- shared ---------------- */
 function showLoading(title,sub){stopDemo();stopSpeak();view.innerHTML=`<section class="screen">

@@ -402,6 +402,7 @@ const T={
    origWord:"Original",moreLangs:"🌍 Más idiomas",pickTitle:"Elige un idioma",searchLang:"Busca un idioma…",noLangFound:"No encontré ese idioma 🤔",
    chooseYourLang:"Elige tu idioma",langsAll:"133 idiomas",yourLang:"Tu idioma",
    readAloud:"Leer en voz alta",stopAloud:"Parar",noSpeak:"Este aparato no puede leer en voz alta 🔇",
+   noVoice:n=>"🗣️ Tu aparato aún no tiene voz en "+n+", por eso no puede decir estas palabras. Prueba en un móvil/tablet, o añade la voz de "+n+" en los ajustes.",
    speedSlow:"Lento",speedNormal:"Normal",speedFast:"Rápido",tapHint:"👆 Toca un globo para oírlo",
    savePic:"Guardar foto",sharePic:"Compartir",savingPic:"Creando la imagen… 🎨",savedPic:"¡Guardado! Mira tus descargas 📥",saveErr:"No pude crear la imagen 😕",
    camTitle:"Saca fotos del cómic",camOpening:"Abriendo la cámara…",camSnap:"Sacar foto",camDone:"Listo",
@@ -451,6 +452,7 @@ const T={
    origWord:"Original",moreLangs:"🌍 More languages",pickTitle:"Choose a language",searchLang:"Search a language…",noLangFound:"No language found 🤔",
    chooseYourLang:"Choose your language",langsAll:"133 languages",yourLang:"Your language",
    readAloud:"Read aloud",stopAloud:"Stop",noSpeak:"This device can't read aloud 🔇",
+   noVoice:n=>"🗣️ Your device has no "+n+" voice yet, so it can't say these words. Try a phone/tablet, or add the "+n+" voice in your settings.",
    speedSlow:"Slow",speedNormal:"Normal",speedFast:"Fast",tapHint:"👆 Tap a bubble to hear it",
    savePic:"Save photo",sharePic:"Share",savingPic:"Making the picture… 🎨",savedPic:"Saved! Check your downloads 📥",saveErr:"Couldn't make the picture 😕",
    camTitle:"Take photos of the comic",camOpening:"Opening the camera…",camSnap:"Take photo",camDone:"Done",
@@ -575,6 +577,7 @@ function startSpeak(){const l=L();
   const btn=$("readaloud");if(btn){btn.classList.add("on");btn.innerHTML="⏹ "+l.stopAloud;}
   const lang=readLang==="original"?(ui==="en"?"en-US":"es-ES"):(SPEAK_MAP[readLang]||readLang);
   const voice=voiceFor(lang);
+  if(!voice&&readLang!=="original")toast(l.noVoice(langLabel(readLang)));
   try{speechSynthesis.cancel();}catch(e){}
   let i=0;
   const next=()=>{if(!speakOn)return;
@@ -593,6 +596,7 @@ function speakOne(text,el){const l=L();if(!_speakOK){toast(l.noSpeak);return;}
   stopSpeak();
   const lang=readLang==="original"?(ui==="en"?"en-US":"es-ES"):(SPEAK_MAP[readLang]||readLang);
   const voice=voiceFor(lang);
+  if(!voice&&readLang!=="original")toast(l.noVoice(langLabel(readLang)));
   speakEls=[el];el.classList.add("speaking");
   const u=new SpeechSynthesisUtterance(text);
   if(voice){u.voice=voice;u.lang=voice.lang;}else{u.lang=lang;}

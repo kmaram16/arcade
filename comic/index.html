@@ -31,6 +31,9 @@
     --shadow:0 2px 0 #000,0 10px 26px rgba(0,0,0,.5);
     color-scheme:dark;
   }
+  :root[data-skin="gold"]{--accent:#d9a521;--accent2:#a9781a;--yellow:#ffe795;--accent-soft:#f7e9c6}
+  :root[data-skin="candy"]{--accent:#ff5ca8;--accent2:#8b5cf6;--yellow:#ffe06b;--accent-soft:#ffe0ef}
+  :root[data-skin="ocean"]{--accent:#17a2c4;--accent2:#2e7be0;--yellow:#ffe06b;--accent-soft:#d7f0f7}
   *{box-sizing:border-box}
   html,body{margin:0}
   body{background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.45;
@@ -184,6 +187,34 @@
   .snap:active{transform:translate(2px,2px);box-shadow:0 0 0 var(--ink)}
   .camthumbs{display:flex;gap:7px;overflow-x:auto;padding:2px 0 6px;scrollbar-width:thin}
   .camthumb{width:52px;height:52px;object-fit:cover;border:2px solid var(--ink);border-radius:8px;flex:none;box-shadow:1px 1px 0 var(--ink)}
+  .prembtn{display:flex;align-items:center;justify-content:center;gap:7px;margin:0 auto 18px;border:2.5px solid #7a5a00;
+    background:linear-gradient(135deg,#ffe795,#e8b529 55%,#c7901a);color:#3a2a00;border-radius:999px;cursor:pointer;
+    font-weight:800;font-size:.92rem;padding:11px 20px;box-shadow:2px 2px 0 #7a5a00;font-family:var(--head)}
+  .prembtn:active{transform:translate(2px,2px);box-shadow:0 0 0 #7a5a00}
+  .prembadge{display:inline-flex;align-items:center;gap:3px;background:linear-gradient(135deg,#ffe795,#e8b529);
+    color:#3a2a00;border:2px solid #7a5a00;border-radius:999px;font-size:.6rem;font-weight:800;padding:1px 7px;margin-left:7px;vertical-align:middle}
+  .premhero{border:3px solid #7a5a00;border-radius:16px;padding:22px 18px;text-align:center;color:#3a2a00;
+    background:radial-gradient(circle at 20% 15%,rgba(255,255,255,.5) 0 2px,transparent 2px) 0 0/15px 15px,
+    linear-gradient(135deg,#ffe795,#e8b529 60%,#c7901a);box-shadow:3px 3px 0 #7a5a00;margin-bottom:16px}
+  .premhero .crown{font-size:3rem;line-height:1}
+  .premhero h2{font-family:var(--pow);font-size:2rem;letter-spacing:.02em;margin:4px 0}
+  .premhero .sub{font-weight:700;font-size:.9rem}
+  .premhero .price{margin-top:8px;font-weight:700}
+  .premhero .price s{opacity:.7}
+  .perks{list-style:none;padding:0;margin:0 0 16px;display:flex;flex-direction:column;gap:9px}
+  .perks li{display:flex;align-items:center;gap:10px;border:2px solid var(--line);background:var(--panel);
+    border-radius:12px;padding:11px 14px;font-weight:700;font-size:.92rem;box-shadow:1.5px 1.5px 0 var(--line)}
+  .perks li .pe{font-size:1.3rem;flex:none}
+  .unlockbtn{display:block;width:100%;border:2.5px solid #7a5a00;background:linear-gradient(135deg,#ffe795,#e8b529 60%,#c7901a);
+    color:#3a2a00;border-radius:14px;cursor:pointer;font-family:var(--pow);font-size:1.5rem;letter-spacing:.02em;padding:14px;box-shadow:2px 2px 0 #7a5a00}
+  .unlockbtn:active{transform:translate(2px,2px);box-shadow:0 0 0 #7a5a00}
+  .themerow{display:flex;gap:9px;flex-wrap:wrap;margin:4px 0 16px;justify-content:center}
+  .themechip{border:2.5px solid var(--ink);border-radius:12px;cursor:pointer;width:66px;height:52px;display:flex;
+    flex-direction:column;align-items:center;justify-content:center;gap:3px;font-weight:800;font-size:.66rem;color:#111;box-shadow:1.5px 1.5px 0 var(--ink)}
+  .themechip[aria-pressed="true"]{outline:3px solid var(--ink);outline-offset:2px}
+  .themechip .dot{width:20px;height:20px;border-radius:50%;border:2px solid #111}
+  .confetti{position:fixed;top:-20px;font-size:1.5rem;z-index:60;pointer-events:none;animation:fall linear forwards}
+  @keyframes fall{to{transform:translateY(110vh) rotate(540deg);opacity:.2}}
   .bubble.speaking,.cover.speaking{outline:3px solid var(--accent);outline-offset:1px;
     box-shadow:0 0 0 5px var(--yellow),0 0 18px 2px rgba(226,59,85,.5);z-index:5;animation:talk .5s ease infinite alternate}
   @keyframes talk{from{transform:scale(1)}to{transform:scale(1.05)}}
@@ -238,7 +269,7 @@
 <div class="wrap">
   <header class="top">
     <div class="brand"><div class="logo">💥</div>
-      <div><h1>Comic KMM</h1><p id="t-tag">Lee cómics reales en tu idioma · o haz el tuyo</p></div></div>
+      <div><h1 id="brandname">Comic KMM</h1><p id="t-tag">Lee cómics reales en tu idioma · o haz el tuyo</p></div></div>
     <div class="seg" role="group" aria-label="UI language">
       <button id="ui-es" aria-pressed="true">ES</button>
       <button id="ui-en" aria-pressed="false">EN</button>
@@ -366,6 +397,14 @@ const T={
    camNone:"No encuentro ninguna cámara. Conecta tu cámara y vuelve a intentarlo.",
    camDenied:"Deja que la app use la cámara (pulsa «Permitir») y vuelve a intentarlo.",
    camRetry:"Intentar otra vez",camSnapped:n=>n===1?"¡Página 1 lista! 📸":"¡Página "+n+" añadida! 📸",
+   premiumBtn:"Edición Premium",premiumTitle:"Edición Premium",premiumSub:"¡Haz tu Comic aún más genial!",
+   premiumPrice:n=>"Precio normal:",premiumFree:"🎁 ¡GRATIS para ti!",premiumUnlock:"Desbloquear GRATIS",
+   premiumYes:"⭐ ¡Premium desbloqueado!",premiumHave:"¡Ya tienes Premium! ⭐",
+   perkThemes:"Temas de colores Deluxe",perkThemesD:"Cambia los colores de la app",
+   perkFrame:"Marco dorado al guardar",perkFrameD:"Tus fotos salen con marco de oro",
+   perkBadge:"Insignia Premium ⭐",perkBadgeD:"Una estrellita dorada junto al nombre",
+   themePick:"Elige un tema de colores:",themeClassic:"Clásico",themeGold:"Oro",themeCandy:"Caramelo",themeOcean:"Océano",
+   homeWord:"Inicio",
    noOCR:"No se pudo cargar el lector. Revisa tu internet y recarga."},
  en:{tag:"Read real comics in 100+ languages · or make your own",
    doorScanT:"SCAN",doorScanD:"Take a photo of a real comic → in your language",
@@ -401,6 +440,14 @@ const T={
    camNone:"I can't find a camera. Please connect your camera and try again.",
    camDenied:"Please allow the app to use the camera (tap \"Allow\"), then try again.",
    camRetry:"Try again",camSnapped:n=>n===1?"Page 1 ready! 📸":"Page "+n+" added! 📸",
+   premiumBtn:"Premium Edition",premiumTitle:"Premium Edition",premiumSub:"Make your Comic even cooler!",
+   premiumPrice:n=>"Normal price:",premiumFree:"🎁 FREE for you!",premiumUnlock:"Unlock FREE",
+   premiumYes:"⭐ Premium unlocked!",premiumHave:"You already have Premium! ⭐",
+   perkThemes:"Deluxe color themes",perkThemesD:"Change the app's colors",
+   perkFrame:"Golden frame when you save",perkFrameD:"Your photos get a gold frame",
+   perkBadge:"Premium badge ⭐",perkBadgeD:"A little gold star by the name",
+   themePick:"Pick a color theme:",themeClassic:"Classic",themeGold:"Gold",themeCandy:"Candy",themeOcean:"Ocean",
+   homeWord:"Home",
    noOCR:"Couldn't load the reader. Check your internet and reload."}
 };
 let ui="es"; const L=()=>T[ui];
@@ -418,6 +465,16 @@ function cycleSpeed(){speakRate=RATES[(rateIdx()+1)%RATES.length].r;
   try{localStorage.setItem("comicKMM.rate",speakRate);}catch(e){}
   const b=$("speed");if(b)b.textContent=speedLabel();}
 try{const dl=localStorage.getItem("comicKMM.lang");if(dl)defaultLang=dl;}catch(e){}
+let premium=false, skin="classic";
+try{premium=localStorage.getItem("comicKMM.premium")==="1";}catch(e){}
+try{const sk=localStorage.getItem("comicKMM.skin");if(sk)skin=sk;}catch(e){}
+function applySkin(){const s=(premium&&skin&&skin!=="classic")?skin:"";
+  if(s)document.documentElement.setAttribute("data-skin",s);else document.documentElement.removeAttribute("data-skin");}
+function setSkin(s){skin=s;try{localStorage.setItem("comicKMM.skin",s);}catch(e){}applySkin();}
+function confettiBurst(){const ems=["⭐","🌟","✨","💛","🎉"];for(let i=0;i<26;i++){const d=document.createElement("div");
+  d.className="confetti";d.textContent=ems[i%ems.length];d.style.left=Math.random()*100+"vw";
+  d.style.animationDuration=(1.6+Math.random()*1.4)+"s";d.style.animationDelay=(Math.random()*0.3)+"s";
+  document.body.appendChild(d);setTimeout(()=>d.remove(),3400);}}
 function hlLabel(){const l=L();return defaultLang==="original"?l.chooseYourLang+" · "+l.langsAll:l.yourLang+": "+langLabel(defaultLang);}
 function setDefaultLang(code){defaultLang=code;try{localStorage.setItem("comicKMM.lang",code);}catch(e){}
   const el=document.getElementById("hl-label");if(el)el.textContent=hlLabel();}
@@ -543,6 +600,7 @@ function home(){cur=null;stopSpeak();stopCam();const l=L();
       </div>
     </div>
     <button class="homelang" id="homelang">🌍 <b id="hl-label">${hlLabel()}</b></button>
+    <button class="prembtn" id="prembtn">👑 ${l.premiumBtn}${premium?" ✓":""}</button>
     <div class="doors">
       <button class="door scan" id="d-scan"><span class="e">📸</span><span class="ti">${l.doorScanT}</span><span class="d">${l.doorScanD}</span></button>
       <button class="door make" id="d-make"><span class="e">✏️</span><span class="ti">${l.doorMakeT}</span><span class="d">${l.doorMakeD}</span></button>
@@ -553,6 +611,7 @@ function home(){cur=null;stopSpeak();stopCam();const l=L();
   $("d-scan").onclick=openCamera;
   $("d-make").onclick=newMakeComic;
   $("homelang").onclick=()=>openLangSheet(c=>setDefaultLang(c));
+  $("prembtn").onclick=premiumScreen;
   view.querySelectorAll("[data-id]").forEach(b=>b.onclick=e=>{if(e.target.dataset.del)return;openComic(b.dataset.id);});
   view.querySelectorAll("[data-del]").forEach(b=>b.onclick=e=>{e.stopPropagation();
     if(b.classList.contains("sure")){comics=comics.filter(x=>x.id!==b.dataset.del);saveC();home();}
@@ -563,6 +622,35 @@ function openComic(id){cur=comics.find(c=>c.id===id);if(!cur)return home();
   readLang=defaultLang||"original";
   if(cur.kind==="make")editor();
   else{reader();if(readLang!=="original")chooseLang(readLang);}}
+
+/* ---------------- PREMIUM ---------------- */
+function updateBadge(){const h=$("brandname");if(!h)return;let b=$("prembadgeEl");
+  if(premium){if(!b){b=document.createElement("span");b.id="prembadgeEl";b.className="prembadge";b.textContent="⭐ Premium";h.after(b);}}
+  else if(b)b.remove();}
+function perkLi(e,t,d){return `<li><span class="pe">${e}</span><div><div>${esc(t)}</div>
+  <div style="font-weight:600;color:var(--muted);font-size:.8rem">${esc(d)}</div></div></li>`;}
+function themePickerHTML(l){const ts=[["classic",l.themeClassic,"#e23b55"],["gold",l.themeGold,"#e8b529"],["candy",l.themeCandy,"#ff5ca8"],["ocean",l.themeOcean,"#17a2c4"]];
+  return `<div style="font-weight:700;text-align:center;margin:4px 0 2px">${l.themePick}</div>
+   <div class="themerow">${ts.map(t=>`<button class="themechip" data-sk="${t[0]}" aria-pressed="${skin===t[0]}">
+     <span class="dot" style="background:${t[2]}"></span>${esc(t[1])}</button>`).join("")}</div>`;}
+function premiumScreen(){const l=L();stopDemo();stopSpeak();stopCam();
+  view.innerHTML=`<section class="screen">
+    <div class="bar"><button class="back" id="back">⌂</button><div class="titledisp">⭐ ${l.premiumTitle}</div></div>
+    <div class="premhero"><div class="crown">👑</div><h2>${l.premiumTitle}</h2>
+      <div class="sub">${l.premiumSub}</div>
+      <div class="price">${premium?l.premiumHave:(l.premiumPrice()+' <s>$4.99</s> &nbsp; <b>'+l.premiumFree+'</b>')}</div></div>
+    <ul class="perks">
+      ${perkLi("🎨",l.perkThemes,l.perkThemesD)}
+      ${perkLi("🖼",l.perkFrame,l.perkFrameD)}
+      ${perkLi("⭐",l.perkBadge,l.perkBadgeD)}
+    </ul>
+    ${premium?themePickerHTML(l):`<button class="unlockbtn" id="unlock">🎁 ${l.premiumUnlock}</button>`}
+  </section>`;
+  $("back").onclick=home;
+  if(premium){view.querySelectorAll("[data-sk]").forEach(b=>b.onclick=()=>{setSkin(b.dataset.sk);
+    view.querySelectorAll("[data-sk]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.sk===skin));});}
+  else{$("unlock").onclick=()=>{premium=true;try{localStorage.setItem("comicKMM.premium","1");}catch(e){}
+    applySkin();confettiBurst();toast(l.premiumYes);updateBadge();premiumScreen();};}}
 
 /* ---------------- SCAN (live camera) ---------------- */
 let camStream=null, camPages=[];
@@ -862,8 +950,12 @@ async function renderComicToCanvas(){const GAP=16,PAD=16,MAXW=900;
         roundRect(ctx,bx,by,boxW,boxH,b.type==="think"?boxH*0.5:boxH*0.28);ctx.fill();ctx.stroke();
         drawBoxText(ctx,t,bx,by,boxW,boxH);});}
     oy+=H+GAP;}
-  ctx.fillStyle="rgba(0,0,0,.4)";ctx.textAlign="right";ctx.textBaseline="bottom";
-  ctx.font='700 13px system-ui,sans-serif';ctx.fillText("Comic KMM",c.width-PAD,c.height-6);
+  if(premium){ctx.lineWidth=12;ctx.strokeStyle="#e8b529";ctx.strokeRect(6,6,c.width-12,c.height-12);
+    ctx.lineWidth=3;ctx.strokeStyle="#7a5a00";ctx.strokeRect(13,13,c.width-26,c.height-26);
+    ctx.fillStyle="#8a6800";ctx.textAlign="right";ctx.textBaseline="bottom";
+    ctx.font='700 14px system-ui,sans-serif';ctx.fillText("⭐ Comic KMM Premium",c.width-PAD,c.height-9);}
+  else{ctx.fillStyle="rgba(0,0,0,.4)";ctx.textAlign="right";ctx.textBaseline="bottom";
+    ctx.font='700 13px system-ui,sans-serif';ctx.fillText("Comic KMM",c.width-PAD,c.height-6);}
   return c;}
 async function savePicture(){const l=L();if(!cur)return;stopSpeak();toast(l.savingPic);
   let canvas;try{canvas=await renderComicToCanvas();}catch(e){toast(l.saveErr);return;}
@@ -897,7 +989,7 @@ $("ui-en").onclick=()=>{ui="en";try{localStorage.setItem(UKEY,"en");}catch(e){}a
 document.addEventListener("visibilitychange",()=>{if(document.hidden&&speakOn)stopSpeak();});
 window.addEventListener("pagehide",()=>{if(speakOn)stopSpeak();});
 
-loadC();applyUI();
+applySkin();loadC();applyUI();updateBadge();
 </script>
 </body>
 </html>

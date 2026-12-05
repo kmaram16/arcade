@@ -564,46 +564,55 @@ const _speakOK=typeof window!=="undefined"&&"speechSynthesis" in window;
 if(_speakOK){loadVoices();try{speechSynthesis.onvoiceschanged=loadVoices;}catch(e){}}
 function voiceFor(lang){if(!_voices.length)loadVoices();const t=lang.toLowerCase(),base=t.split("-")[0];
   return _voices.find(v=>v.lang&&v.lang.toLowerCase()===t)||_voices.find(v=>v.lang&&v.lang.toLowerCase().startsWith(base))||null;}
-function stopSpeak(){speakOn=false;if(_speakOK){try{speechSynthesis.cancel();}catch(e){}}
+let onlineAudio=null, ttsWarned=false;
+function stopOnline(){if(onlineAudio){try{onlineAudio.pause();}catch(e){}onlineAudio.onended=null;onlineAudio.onerror=null;onlineAudio=null;}}
+function stopSpeak(){speakOn=false;if(_speakOK){try{speechSynthesis.cancel();}catch(e){}}stopOnline();
   speakEls.forEach(el=>el&&el.classList.remove("speaking"));speakEls=[];
   const b=$("readaloud");if(b){b.classList.remove("on");b.innerHTML="🔊 "+L().readAloud;}}
+function onlineLangFor(){return readLang==="original"?(ui==="en"?"en":"es"):(SPEAK_MAP[readLang]||readLang);}
+function ttsChunks(text){const max=190,words=String(text).split(/\s+/),out=[];let c="";
+  for(const w of words){if((c+" "+w).trim().length>max){if(c)out.push(c);c=w.length>max?w.slice(0,max):w;}else c=(c?c+" ":"")+w;}
+  if(c)out.push(c);return out.length?out:[String(text).slice(0,max)];}
+function playOnline(text,lang,onDone){const chunks=ttsChunks(text);let ci=0;
+  const fail=()=>{if(!ttsWarned){ttsWarned=true;toast(L().noVoice(langLabel(readLang)));}onDone&&onDone();};
+  const playNext=()=>{if(!speakOn)return;if(ci>=chunks.length){onDone&&onDone();return;}
+    const url="https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl="+encodeURIComponent(lang)+
+      "&q="+encodeURIComponent(chunks[ci])+"&total="+chunks.length+"&idx="+ci+"&textlen="+chunks[ci].length;
+    const a=new Audio();onlineAudio=a;try{a.playbackRate=Math.max(.5,Math.min(2,speakRate));}catch(e){}
+    a.onended=()=>{ci++;playNext();};a.onerror=fail;a.src=url;
+    const p=a.play();if(p&&p.catch)p.catch(fail);};
+  playNext();}
+function makeSpeaker(){const l=L();
+  const lang=readLang==="original"?(ui==="en"?"en-US":"es-ES"):(SPEAK_MAP[readLang]||readLang);
+  const voice=(_speakOK?voiceFor(lang):null);const olang=onlineLangFor();
+  return (text,onDone)=>{
+    if(voice){const u=new SpeechSynthesisUtterance(text);u.voice=voice;u.lang=voice.lang;u.rate=speakRate;u.pitch=1.05;
+      u.onend=()=>onDone&&onDone();u.onerror=()=>onDone&&onDone();
+      try{speechSynthesis.speak(u);}catch(e){onDone&&onDone();}}
+    else{playOnline(text,olang,onDone);}};}
 function startSpeak(){const l=L();
-  if(!_speakOK){toast(l.noSpeak);return;}
+  if(!_speakOK&&typeof Audio==="undefined"){toast(l.noSpeak);return;}
   const items=[];cur.panels.forEach(p=>p.bubbles.forEach(b=>{const t=(bubbleTextFor(b)||"").trim();if(t)items.push(t);}));
   if(!items.length){toast(l.noText);return;}
   const box=$("panels");let els=box?[...box.querySelectorAll(cur.kind==="scan"?".cover":".bubble")]:[];
   if(els.length!==items.length)els=items.map(()=>null);
-  speakEls=els;speakOn=true;
+  speakEls=els;speakOn=true;ttsWarned=false;
   const btn=$("readaloud");if(btn){btn.classList.add("on");btn.innerHTML="⏹ "+l.stopAloud;}
-  const lang=readLang==="original"?(ui==="en"?"en-US":"es-ES"):(SPEAK_MAP[readLang]||readLang);
-  const voice=voiceFor(lang);
-  if(!voice&&readLang!=="original")toast(l.noVoice(langLabel(readLang)));
-  try{speechSynthesis.cancel();}catch(e){}
-  let i=0;
+  if(_speakOK){try{speechSynthesis.cancel();}catch(e){}}
+  const speak=makeSpeaker();let i=0;
   const next=()=>{if(!speakOn)return;
     if(i>0&&els[i-1])els[i-1].classList.remove("speaking");
     if(i>=items.length){stopSpeak();return;}
     const el=els[i];if(el){el.classList.add("speaking");try{el.scrollIntoView({block:"center",behavior:"smooth"});}catch(e){}}
-    const u=new SpeechSynthesisUtterance(items[i]);
-    if(voice){u.voice=voice;u.lang=voice.lang;}else{u.lang=lang;}
-    u.rate=speakRate;u.pitch=1.05;
-    u.onend=()=>{i++;next();};u.onerror=()=>{i++;next();};
-    try{speechSynthesis.speak(u);}catch(e){i++;next();}};
+    speak(items[i],()=>{i++;next();});};
   next();}
 function toggleSpeak(){if(speakOn)stopSpeak();else startSpeak();}
-function speakOne(text,el){const l=L();if(!_speakOK){toast(l.noSpeak);return;}
+function speakOne(text,el){const l=L();
   if(!text||!text.trim())return;
-  stopSpeak();
-  const lang=readLang==="original"?(ui==="en"?"en-US":"es-ES"):(SPEAK_MAP[readLang]||readLang);
-  const voice=voiceFor(lang);
-  if(!voice&&readLang!=="original")toast(l.noVoice(langLabel(readLang)));
-  speakEls=[el];el.classList.add("speaking");
-  const u=new SpeechSynthesisUtterance(text);
-  if(voice){u.voice=voice;u.lang=voice.lang;}else{u.lang=lang;}
-  u.rate=speakRate;u.pitch=1.05;
-  const clear=()=>{el.classList.remove("speaking");};
-  u.onend=clear;u.onerror=clear;
-  try{speechSynthesis.cancel();speechSynthesis.speak(u);}catch(e){clear();}}
+  if(!_speakOK&&typeof Audio==="undefined"){toast(l.noSpeak);return;}
+  stopSpeak();speakOn=true;ttsWarned=false;speakEls=[el];el.classList.add("speaking");
+  const speak=makeSpeaker();
+  speak(text,()=>{stopSpeak();});}
 function wireTapSpeak(){if(!_speakOK||!cur)return;const box=$("panels");if(!box)return;
   const items=[];cur.panels.forEach(p=>p.bubbles.forEach(b=>items.push((bubbleTextFor(b)||"").trim())));
   const els=[...box.querySelectorAll(cur.kind==="scan"?".cover":".bubble")];

@@ -172,6 +172,18 @@
     padding:9px 13px;font-weight:800;font-size:.85rem;box-shadow:1.5px 1.5px 0 var(--ink);white-space:nowrap}
   .taphint{color:var(--muted);font-size:.76rem;font-weight:600;margin-left:auto;text-align:right}
   .readcanvas .bubble.tappable,.cover.tappable{cursor:pointer}
+  .camview{position:relative;border:3px solid var(--ink);border-radius:12px;overflow:hidden;background:#000;
+    box-shadow:3px 3px 0 var(--ink);aspect-ratio:3/4;max-height:62vh;margin:0 auto}
+  .camview video{width:100%;height:100%;object-fit:cover;display:block}
+  .camflash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+  .camflash.go{animation:flash .35s ease}
+  @keyframes flash{0%{opacity:.9}100%{opacity:0}}
+  .camtools{display:flex;gap:10px;margin:12px 0}
+  .snap{flex:1;border:2.5px solid var(--ink);background:var(--accent);color:#fff;border-radius:12px;cursor:pointer;
+    font-family:var(--pow);font-size:1.3rem;letter-spacing:.02em;padding:13px;box-shadow:2px 2px 0 var(--ink)}
+  .snap:active{transform:translate(2px,2px);box-shadow:0 0 0 var(--ink)}
+  .camthumbs{display:flex;gap:7px;overflow-x:auto;padding:2px 0 6px;scrollbar-width:thin}
+  .camthumb{width:52px;height:52px;object-fit:cover;border:2px solid var(--ink);border-radius:8px;flex:none;box-shadow:1px 1px 0 var(--ink)}
   .bubble.speaking,.cover.speaking{outline:3px solid var(--accent);outline-offset:1px;
     box-shadow:0 0 0 5px var(--yellow),0 0 18px 2px rgba(226,59,85,.5);z-index:5;animation:talk .5s ease infinite alternate}
   @keyframes talk{from{transform:scale(1)}to{transform:scale(1.05)}}
@@ -321,7 +333,7 @@ const DEMO=[
 
 const T={
  es:{tag:"Lee cómics reales en 100+ idiomas · o haz el tuyo",
-   doorScanT:"ESCANEAR",doorScanD:"Saca o elige la foto de un cómic → en tu idioma",
+   doorScanT:"ESCANEAR",doorScanD:"Saca foto de un cómic de verdad → en tu idioma",
    doorMakeT:"CREAR",doorMakeD:"Haz tu propio cómic",
    myC:"Mis cómics",count:n=>n===1?"1 cómic":n+" cómics",
    none:"Aún no hay cómics. ¡Escanea uno o crea el tuyo!",untitled:"Mi cómic",scanTitle:"Cómic escaneado",
@@ -349,9 +361,14 @@ const T={
    readAloud:"Leer en voz alta",stopAloud:"Parar",noSpeak:"Este aparato no puede leer en voz alta 🔇",
    speedSlow:"Lento",speedNormal:"Normal",speedFast:"Rápido",tapHint:"👆 Toca un globo para oírlo",
    savePic:"Guardar foto",sharePic:"Compartir",savingPic:"Creando la imagen… 🎨",savedPic:"¡Guardado! Mira tus descargas 📥",saveErr:"No pude crear la imagen 😕",
+   camTitle:"Saca fotos del cómic",camOpening:"Abriendo la cámara…",camSnap:"Sacar foto",camDone:"Listo",
+   camTip:"Saca una foto por página. Cuando termines, pulsa Listo ✅",
+   camNone:"No encuentro ninguna cámara. Conecta tu cámara y vuelve a intentarlo.",
+   camDenied:"Deja que la app use la cámara (pulsa «Permitir») y vuelve a intentarlo.",
+   camRetry:"Intentar otra vez",camSnapped:n=>n===1?"¡Página 1 lista! 📸":"¡Página "+n+" añadida! 📸",
    noOCR:"No se pudo cargar el lector. Revisa tu internet y recarga."},
  en:{tag:"Read real comics in 100+ languages · or make your own",
-   doorScanT:"SCAN",doorScanD:"Take or pick a comic photo → in your language",
+   doorScanT:"SCAN",doorScanD:"Take a photo of a real comic → in your language",
    doorMakeT:"MAKE",doorMakeD:"Make your own comic",
    myC:"My comics",count:n=>n===1?"1 comic":n+" comics",
    none:"No comics yet. Scan one or make your own!",untitled:"My comic",scanTitle:"Scanned comic",
@@ -379,6 +396,11 @@ const T={
    readAloud:"Read aloud",stopAloud:"Stop",noSpeak:"This device can't read aloud 🔇",
    speedSlow:"Slow",speedNormal:"Normal",speedFast:"Fast",tapHint:"👆 Tap a bubble to hear it",
    savePic:"Save photo",sharePic:"Share",savingPic:"Making the picture… 🎨",savedPic:"Saved! Check your downloads 📥",saveErr:"Couldn't make the picture 😕",
+   camTitle:"Take photos of the comic",camOpening:"Opening the camera…",camSnap:"Take photo",camDone:"Done",
+   camTip:"Take one photo per page. When you finish, tap Done ✅",
+   camNone:"I can't find a camera. Please connect your camera and try again.",
+   camDenied:"Please allow the app to use the camera (tap \"Allow\"), then try again.",
+   camRetry:"Try again",camSnapped:n=>n===1?"Page 1 ready! 📸":"Page "+n+" added! 📸",
    noOCR:"Couldn't load the reader. Check your internet and reload."}
 };
 let ui="es"; const L=()=>T[ui];
@@ -502,7 +524,7 @@ function wireTapSpeak(){if(!_speakOK||!cur)return;const box=$("panels");if(!box)
     el.addEventListener("click",ev=>{ev.stopPropagation();speakOne(t,el);});});}
 
 /* ---------------- home ---------------- */
-function home(){cur=null;stopSpeak();const l=L();
+function home(){cur=null;stopSpeak();stopCam();const l=L();
   const shelf=comics.map(c=>{
     const first=c.panels.find(p=>p.img);
     const cover=first?`<img src="${first.img}" alt="">`:`<div class="ph">💥</div>`;
@@ -528,7 +550,7 @@ function home(){cur=null;stopSpeak();const l=L();
     <div class="ownnote">${l.ownNote}</div>
     <div class="lib-h"><h3>${l.myC}</h3><span>${l.count(comics.length)}</span></div>
     <div class="shelf">${shelf||`<div class="empty"><div class="big">📚</div>${l.none}</div>`}</div></section>`;
-  $("d-scan").onclick=()=>{toast(l.multiTip);scanfile.click();};
+  $("d-scan").onclick=openCamera;
   $("d-make").onclick=newMakeComic;
   $("homelang").onclick=()=>openLangSheet(c=>setDefaultLang(c));
   view.querySelectorAll("[data-id]").forEach(b=>b.onclick=e=>{if(e.target.dataset.del)return;openComic(b.dataset.id);});
@@ -542,22 +564,65 @@ function openComic(id){cur=comics.find(c=>c.id===id);if(!cur)return home();
   if(cur.kind==="make")editor();
   else{reader();if(readLang!=="original")chooseLang(readLang);}}
 
-/* ---------------- SCAN ---------------- */
-scanfile.onchange=async e=>{const files=[...e.target.files];scanfile.value="";if(!files.length)return;
-  cur={id:uid(),title:"",kind:"scan",ts:Date.now(),tr:{},panels:[]};
-  comics.unshift(cur);readLang="original";await scanFiles(files);};
+/* ---------------- SCAN (live camera) ---------------- */
+let camStream=null, camPages=[];
+function stopCam(){try{if(camStream)camStream.getTracks().forEach(t=>t.stop());}catch(e){}camStream=null;}
+function camErrHTML(l,msg){return `<div class="err"><b>📷🔌</b>${esc(msg||l.camNone)}
+  <div style="margin-top:14px;display:flex;gap:9px;justify-content:center;flex-wrap:wrap">
+    <button class="aloud" id="camretry">🔄 ${l.camRetry}</button>
+    <button class="speed" id="camhome">⌂ ${l.origWord==="Original"?(ui==="en"?"Home":"Inicio"):"Inicio"}</button></div></div>`;}
+async function openCamera(){const l=L();stopDemo();stopSpeak();stopCam();camPages=[];
+  view.innerHTML=`<section class="screen">
+    <div class="bar"><button class="back" id="back">⌂</button><div class="titledisp">${l.camTitle}</div></div>
+    <div id="camwrap"><div class="loading"><div class="bigspin"></div><b>${l.camOpening}</b></div></div></section>`;
+  $("back").onclick=()=>{stopCam();home();};
+  const wrap=$("camwrap");
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+    wrap.innerHTML=camErrHTML(l,l.camNone);wireCamErr();return;}
+  try{camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"}},audio:false});}
+  catch(e){const msg=(e&&(e.name==="NotAllowedError"||e.name==="SecurityError"))?l.camDenied:l.camNone;
+    wrap.innerHTML=camErrHTML(l,msg);wireCamErr();return;}
+  wrap.innerHTML=`
+    <div class="camview"><video id="camvid" autoplay playsinline muted></video><div class="camflash" id="camflash"></div></div>
+    <div class="camtools">
+      <button class="snap" id="snap">📸 ${l.camSnap}</button>
+      <button class="aloud" id="camdone" disabled>✅ ${l.camDone} <span id="camcount">(0)</span></button></div>
+    <div class="camthumbs" id="camthumbs"></div>
+    <p class="tiphint">${l.camTip}</p>`;
+  const vid=$("camvid");vid.srcObject=camStream;
+  $("snap").onclick=snapPage;$("camdone").onclick=finishCamera;}
+function wireCamErr(){const r=$("camretry");if(r)r.onclick=openCamera;const h=$("camhome");if(h)h.onclick=()=>{stopCam();home();};}
+function snapPage(){const l=L();const vid=$("camvid");if(!vid||!vid.videoWidth)return;
+  const max=1100,vw=vid.videoWidth,vh=vid.videoHeight,sc=Math.min(1,max/Math.max(vw,vh));
+  const w=Math.round(vw*sc),h=Math.round(vh*sc);
+  const c=document.createElement("canvas");c.width=w;c.height=h;c.getContext("2d").drawImage(vid,0,0,w,h);
+  camPages.push({dataUrl:c.toDataURL("image/jpeg",0.82),w,h});
+  const fl=$("camflash");if(fl){fl.classList.remove("go");void fl.offsetWidth;fl.classList.add("go");}
+  const th=$("camthumbs");if(th){const im=document.createElement("img");im.className="camthumb";im.src=camPages[camPages.length-1].dataUrl;th.appendChild(im);th.scrollLeft=th.scrollWidth;}
+  const cc=$("camcount");if(cc)cc.textContent="("+camPages.length+")";
+  const d=$("camdone");if(d)d.disabled=false;
+  toast(l.camSnapped(camPages.length));}
+async function finishCamera(){if(!camPages.length)return;const imgs=camPages.slice();stopCam();
+  cur={id:uid(),title:"",kind:"scan",ts:Date.now(),tr:{},panels:[]};comics.unshift(cur);readLang="original";
+  await runOCR(imgs);}
 
-async function scanFiles(files){const l=L();
+/* also accept picked image files (used only if ever re-enabled) */
+scanfile.onchange=async e=>{const files=[...e.target.files];scanfile.value="";if(!files.length)return;
+  const imgs=[];for(const f of files){const im=await processImg(f,1100);if(im)imgs.push(im);}
+  if(!imgs.length)return;
+  cur={id:uid(),title:"",kind:"scan",ts:Date.now(),tr:{},panels:[]};comics.unshift(cur);readLang="original";await runOCR(imgs);};
+
+async function runOCR(images){const l=L();
   showLoading(l.scanning,l.firstTime);
   const worker=await getWorker();
   if(!worker){showError("🔌",l.noOCR);comics=comics.filter(c=>c!==cur);return;}
   let idx=0;
-  for(const f of files){
+  for(const im of images){
     idx++;
+    if(!im||!im.dataUrl)continue;
     try{
-      const im=await processImg(f,1100);if(!im)continue;
       _progCb=m=>{const pct=m&&m.status==="recognizing text"?Math.round(m.progress*100)+"%":"…";
-        showLoading(l.scanning,(files.length>1?idx+"/"+files.length+" · ":"")+pct);};
+        showLoading(l.scanning,(images.length>1?idx+"/"+images.length+" · ":"")+pct);};
       const {data}=await worker.recognize(im.dataUrl);
       _progCb=null;
       let blocks=(data.paragraphs&&data.paragraphs.length)?data.paragraphs:(data.lines||[]);

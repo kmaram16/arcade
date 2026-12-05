@@ -564,32 +564,54 @@ const _speakOK=typeof window!=="undefined"&&"speechSynthesis" in window;
 if(_speakOK){loadVoices();try{speechSynthesis.onvoiceschanged=loadVoices;}catch(e){}}
 function voiceFor(lang){if(!_voices.length)loadVoices();const t=lang.toLowerCase(),base=t.split("-")[0];
   return _voices.find(v=>v.lang&&v.lang.toLowerCase()===t)||_voices.find(v=>v.lang&&v.lang.toLowerCase().startsWith(base))||null;}
-let onlineAudio=null, ttsWarned=false;
-function stopOnline(){if(onlineAudio){try{onlineAudio.pause();}catch(e){}onlineAudio.onended=null;onlineAudio.onerror=null;onlineAudio=null;}}
+let onlineAudio=null, onlineWS=null, ttsWarned=false;
+const EDGE_TOKEN="6A5AA1D4EAFF4E9FB37E23D68491D6F4";
+const EDGE_VOICES={"fa":"fa-IR-DilaraNeural","ar":"ar-EG-SalmaNeural","hi":"hi-IN-MadhurNeural","ja":"ja-JP-NanamiNeural","zh-CN":"zh-CN-XiaoxiaoNeural","zh-TW":"zh-TW-HsiaoChenNeural","ko":"ko-KR-SunHiNeural","ru":"ru-RU-DmitryNeural","es":"es-ES-ElviraNeural","en":"en-US-AriaNeural","th":"th-TH-NiwatNeural","el":"el-GR-AthinaNeural","he":"he-IL-AvriNeural","tr":"tr-TR-EmelNeural","vi":"vi-VN-HoaiMyNeural","uk":"uk-UA-OstapNeural","pl":"pl-PL-MarekNeural","nl":"nl-NL-MaartenNeural","sv":"sv-SE-MattiasNeural","id":"id-ID-ArdiNeural","ms":"ms-MY-OsmanNeural","bn":"bn-IN-TanishaaNeural","ta":"ta-IN-PallaviNeural","te":"te-IN-MohanNeural","ur":"ur-IN-GulNeural","gu":"gu-IN-DhwaniNeural","kn":"kn-IN-GaganNeural","ml":"ml-IN-MidhunNeural","my":"my-MM-NilarNeural","km":"km-KH-PisethNeural","si":"si-LK-SameeraNeural","ne":"ne-NP-HemkalaNeural","am":"am-ET-AmehaNeural","sw":"sw-KE-RafikiNeural","af":"af-ZA-AdriNeural","sq":"sq-AL-AnilaNeural","az":"az-AZ-BabekNeural","ka":"ka-GE-EkaNeural","is":"is-IS-GudrunNeural","ga":"ga-IE-ColmNeural","lv":"lv-LV-EveritaNeural","lt":"lt-LT-LeonasNeural","mk":"mk-MK-AleksandarNeural","mn":"mn-MN-BataaNeural","ps":"ps-AF-GulNawazNeural","ro":"ro-RO-AlinaNeural","sr":"sr-RS-NicholasNeural","sk":"sk-SK-LukasNeural","sl":"sl-SI-PetraNeural","so":"so-SO-MuuseNeural","su":"su-ID-JajangNeural","jv":"jv-ID-DimasNeural","fil":"fil-PH-AngeloNeural","cy":"cy-GB-AledNeural","zu":"zu-ZA-ThandoNeural","ca":"ca-ES-EnricNeural","hr":"hr-HR-GabrijelaNeural","cs":"cs-CZ-AntoninNeural","da":"da-DK-ChristelNeural","et":"et-EE-AnuNeural","fi":"fi-FI-HarriNeural","fr":"fr-FR-DeniseNeural","de":"de-DE-KatjaNeural","hu":"hu-HU-NoemiNeural","it":"it-IT-ElsaNeural","pt":"pt-BR-FranciscaNeural","nb":"nb-NO-FinnNeural","bg":"bg-BG-BorislavNeural"};
+function edgeVoiceFor(code){if(!code||code==="original")return EDGE_VOICES[ui==="en"?"en":"es"];
+  const m={iw:"he",jw:"jv",tl:"fil",no:"nb"};let c=m[code]||code;
+  return EDGE_VOICES[c]||EDGE_VOICES[c.split("-")[0]]||null;}
+function xmlEsc(s){return String(s).replace(/[&<>'"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","'":"&apos;",'"':"&quot;"}[c]));}
+function stopOnline(){if(onlineAudio){try{onlineAudio.pause();}catch(e){}onlineAudio.onended=null;onlineAudio.onerror=null;onlineAudio=null;}
+  if(onlineWS){try{onlineWS.close();}catch(e){}onlineWS=null;}}
 function stopSpeak(){speakOn=false;if(_speakOK){try{speechSynthesis.cancel();}catch(e){}}stopOnline();
   speakEls.forEach(el=>el&&el.classList.remove("speaking"));speakEls=[];
   const b=$("readaloud");if(b){b.classList.remove("on");b.innerHTML="🔊 "+L().readAloud;}}
-function onlineLangFor(){return readLang==="original"?(ui==="en"?"en":"es"):(SPEAK_MAP[readLang]||readLang);}
-function ttsChunks(text){const max=190,words=String(text).split(/\s+/),out=[];let c="";
-  for(const w of words){if((c+" "+w).trim().length>max){if(c)out.push(c);c=w.length>max?w.slice(0,max):w;}else c=(c?c+" ":"")+w;}
-  if(c)out.push(c);return out.length?out:[String(text).slice(0,max)];}
-function playOnline(text,lang,onDone){const chunks=ttsChunks(text);let ci=0;
+function playOnline(text,code,onDone){
+  const voiceName=edgeVoiceFor(code);
   const fail=()=>{if(!ttsWarned){ttsWarned=true;toast(L().noVoice(langLabel(readLang)));}onDone&&onDone();};
-  const playNext=()=>{if(!speakOn)return;if(ci>=chunks.length){onDone&&onDone();return;}
-    const url="https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl="+encodeURIComponent(lang)+
-      "&q="+encodeURIComponent(chunks[ci])+"&total="+chunks.length+"&idx="+ci+"&textlen="+chunks[ci].length;
-    const a=new Audio();onlineAudio=a;try{a.playbackRate=Math.max(.5,Math.min(2,speakRate));}catch(e){}
-    a.onended=()=>{ci++;playNext();};a.onerror=fail;a.src=url;
-    const p=a.play();if(p&&p.catch)p.catch(fail);};
-  playNext();}
-function makeSpeaker(){const l=L();
+  if(!voiceName||typeof WebSocket==="undefined"){fail();return;}
+  let done=false,parts=[];
+  const finish=(err)=>{if(done)return;done=true;try{ws.close();}catch(e){}onlineWS=null;
+    if(err||!parts.length){fail();return;}
+    const a=new Audio();onlineAudio=a;
+    a.onended=()=>{try{URL.revokeObjectURL(a.src);}catch(e){}onDone&&onDone();};
+    a.onerror=()=>{onDone&&onDone();};
+    a.src=URL.createObjectURL(new Blob(parts,{type:"audio/mpeg"}));
+    const p=a.play();if(p&&p.catch)p.catch(()=>onDone&&onDone());};
+  let ws;
+  try{ws=new WebSocket("wss://speech.platform.bing.com/consumer/speech/synthesize/readaloud/edge/v1?TrustedClientToken="+EDGE_TOKEN);}
+  catch(e){fail();return;}
+  onlineWS=ws;ws.binaryType="arraybuffer";
+  ws.onopen=()=>{const now=new Date().toString();
+    ws.send("X-Timestamp:"+now+"\r\nContent-Type:application/json; charset=utf-8\r\nPath:speech.config\r\n\r\n"+
+      '{"context":{"synthesis":{"audio":{"metadataoptions":{"sentenceBoundaryEnabled":false,"wordBoundaryEnabled":false},"outputFormat":"audio-24khz-48kbitrate-mono-mp3"}}}}');
+    const id=(Date.now().toString(16)+Math.random().toString(16).slice(2)+"00000000000000000000000000000000").replace(/[^a-f0-9]/g,"").slice(0,32);
+    const pct=Math.round((speakRate-1)*100),rateStr=(pct>=0?"+":"")+pct+"%";
+    const ssml="<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='en-US'>"+
+      "<voice name='"+voiceName+"'><prosody rate='"+rateStr+"' pitch='+0Hz'>"+xmlEsc(text)+"</prosody></voice></speak>";
+    ws.send("X-RequestId:"+id+"\r\nContent-Type:application/ssml+xml\r\nX-Timestamp:"+now+"\r\nPath:ssml\r\n\r\n"+ssml);};
+  ws.onmessage=(ev)=>{if(typeof ev.data==="string"){if(ev.data.indexOf("Path:turn.end")>=0)finish(false);}
+    else{try{const dv=new DataView(ev.data),hLen=dv.getUint16(0);parts.push(ev.data.slice(2+hLen));}catch(e){}}};
+  ws.onerror=()=>finish(true);
+  ws.onclose=()=>{if(!done)finish(!parts.length);};}
+function makeSpeaker(){
   const lang=readLang==="original"?(ui==="en"?"en-US":"es-ES"):(SPEAK_MAP[readLang]||readLang);
-  const voice=(_speakOK?voiceFor(lang):null);const olang=onlineLangFor();
+  const voice=(_speakOK?voiceFor(lang):null);
   return (text,onDone)=>{
     if(voice){const u=new SpeechSynthesisUtterance(text);u.voice=voice;u.lang=voice.lang;u.rate=speakRate;u.pitch=1.05;
       u.onend=()=>onDone&&onDone();u.onerror=()=>onDone&&onDone();
       try{speechSynthesis.speak(u);}catch(e){onDone&&onDone();}}
-    else{playOnline(text,olang,onDone);}};}
+    else{playOnline(text,readLang,onDone);}};}
 function startSpeak(){const l=L();
   if(!_speakOK&&typeof Audio==="undefined"){toast(l.noSpeak);return;}
   const items=[];cur.panels.forEach(p=>p.bubbles.forEach(b=>{const t=(bubbleTextFor(b)||"").trim();if(t)items.push(t);}));

@@ -418,6 +418,7 @@ const T={
    themePick:"Elige un tema de colores:",themeClassic:"Clásico",themeGold:"Oro",themeCandy:"Caramelo",themeOcean:"Océano",
    homeWord:"Inicio",
    premMorePages:"📚 Hazte Premium para escanear LIBROS enteros ⭐",premLocked:"⭐ Este estilo es solo Premium",
+   premLangs:"🌍 Los demás idiomas son Premium (gratis: 12)",cmpLangsFree:"12 idiomas populares",cmpLangsPrem:"133 idiomas (¡todos!)",
    typeWhisper:"Susurra",typeLove:"Amor",freeLabel:"GRATIS",premLabel:"PREMIUM",
    cmpFreePages:"6 páginas por libro",cmpPremPages:"Páginas sin límite por libro 📚",cmpLangs:"133 idiomas",
    cmpAloud:"Leer en voz alta",cmpStylesFree:"3 estilos de globo",cmpStylesPrem:"5 estilos (susurro + amor)",
@@ -466,6 +467,7 @@ const T={
    themePick:"Pick a color theme:",themeClassic:"Classic",themeGold:"Gold",themeCandy:"Candy",themeOcean:"Ocean",
    homeWord:"Home",
    premMorePages:"📚 Go Premium to scan WHOLE books ⭐",premLocked:"⭐ That style is Premium only",
+   premLangs:"🌍 The other languages are Premium (free: 12)",cmpLangsFree:"12 popular languages",cmpLangsPrem:"133 languages (all of them!)",
    typeWhisper:"Whisper",typeLove:"Love",freeLabel:"FREE",premLabel:"PREMIUM",
    cmpFreePages:"6 pages per book",cmpPremPages:"Unlimited pages per book 📚",cmpLangs:"133 languages",
    cmpAloud:"Read aloud",cmpStylesFree:"3 bubble styles",cmpStylesPrem:"5 styles (whisper + love)",
@@ -489,6 +491,7 @@ function cycleSpeed(){speakRate=RATES[(rateIdx()+1)%RATES.length].r;
 try{const dl=localStorage.getItem("comicKMM.lang");if(dl)defaultLang=dl;}catch(e){}
 let premium=false, skin="classic";
 const FREE_PAGES=6;
+function isLangAllowed(code){return premium||code==="original"||QUICK.indexOf(code)>=0;}
 try{premium=localStorage.getItem("comicKMM.premium")==="1";}catch(e){}
 try{const sk=localStorage.getItem("comicKMM.skin");if(sk)skin=sk;}catch(e){}
 function applySkin(){const s=(premium&&skin&&skin!=="classic")?skin:"";
@@ -499,7 +502,8 @@ function confettiBurst(){const ems=["⭐","🌟","✨","💛","🎉"];for(let i=
   d.style.animationDuration=(1.6+Math.random()*1.4)+"s";d.style.animationDelay=(Math.random()*0.3)+"s";
   document.body.appendChild(d);setTimeout(()=>d.remove(),3400);}}
 function hlLabel(){const l=L();return defaultLang==="original"?l.chooseYourLang+" · "+l.langsAll:l.yourLang+": "+langLabel(defaultLang);}
-function setDefaultLang(code){defaultLang=code;try{localStorage.setItem("comicKMM.lang",code);}catch(e){}
+function setDefaultLang(code){if(!isLangAllowed(code)){toast(L().premLangs);premiumScreen();return;}
+  defaultLang=code;try{localStorage.setItem("comicKMM.lang",code);}catch(e){}
   const el=document.getElementById("hl-label");if(el)el.textContent=hlLabel();}
 function stopDemo(){if(demoTimer){clearInterval(demoTimer);demoTimer=null;}}
 function startDemo(){stopDemo();let i=0;const b=document.getElementById("dbub"),f=document.getElementById("dflag");
@@ -651,8 +655,8 @@ function updateBadge(){const h=$("brandname");if(!h)return;let b=$("prembadgeEl"
   if(premium){if(!b){b=document.createElement("span");b.id="prembadgeEl";b.className="prembadge";b.textContent="⭐ Premium";h.after(b);}}
   else if(b)b.remove();}
 function cmpHTML(l){
-  const free=["📸 "+l.cmpFreePages,"🌍 "+l.cmpLangs,"🔊 "+l.cmpAloud,"✏️ "+l.cmpStylesFree,"💾 "+l.cmpSaveFree];
-  const prem=["📚 "+l.cmpPremPages,"🌍 "+l.cmpLangs,"🔊 "+l.cmpAloud,"✨ "+l.cmpStylesPrem,"🖼 "+l.cmpSavePrem,"🎨 "+l.cmpThemes,"⭐ "+l.cmpBadge];
+  const free=["📸 "+l.cmpFreePages,"🌍 "+l.cmpLangsFree,"🔊 "+l.cmpAloud,"✏️ "+l.cmpStylesFree,"💾 "+l.cmpSaveFree];
+  const prem=["📚 "+l.cmpPremPages,"🌍 "+l.cmpLangsPrem,"🔊 "+l.cmpAloud,"✨ "+l.cmpStylesPrem,"🖼 "+l.cmpSavePrem,"🎨 "+l.cmpThemes,"⭐ "+l.cmpBadge];
   return `<div class="cmp">
     <div class="cmpcard free"><div class="cmph">🆓 ${l.freeLabel}</div><ul>${free.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>
     <div class="cmpcard prem"><div class="cmph">👑 ${l.premLabel}</div><ul>${prem.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>
@@ -846,7 +850,7 @@ function reader(){const l=L();if(!cur)return home();stopDemo();stopSpeak();
   const quick=QUICK.map(code=>`<button class="lang" data-lang="${code}" aria-pressed="${readLang===code}">
     <span class="fl">${FLAGS[code]||"🌐"}</span>${langLabel(code)}</button>`).join("");
   const chips=`<button class="lang" data-lang="original" aria-pressed="${readLang==='original'}"><span class="fl">✍️</span>${l.origWord}</button>`+
-    quick+`<button class="lang pick" id="morelangs">${l.moreLangs}</button>`;
+    quick+`<button class="lang pick" id="morelangs">${l.moreLangs}${premium?"":" 🔒"}</button>`;
   const backIcon=cur.kind==="make"?"✎":"⌂";
   view.innerHTML=`<section class="screen">
     <div class="bar"><button class="back" id="back">${backIcon}</button>
@@ -921,6 +925,7 @@ function updateBanner(){const l=L();const box=$("trb");if(!box)return;
   else{box.innerHTML=`<div class="trbanner">${esc(l.inLang(langLabel(readLang)))}</div>`;}}
 
 async function chooseLang(code){const l=L();stopSpeak();
+  if(!isLangAllowed(code)){toast(l.premLangs);premiumScreen();return;}
   view.querySelectorAll("[data-lang]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.lang===code));
   if(code==="original"){readLang=code;renderPanels();updateBanner();return;}
   if(cur.tr[code]){readLang=code;renderPanels();updateBanner();return;}

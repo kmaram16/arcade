@@ -165,6 +165,10 @@
     clip-path:polygon(0% 18%,12% 10%,18% 0%,30% 9%,43% 2%,52% 11%,66% 4%,74% 13%,88% 7%,92% 20%,100% 30%,93% 42%,100% 55%,90% 66%,96% 80%,82% 82%,74% 94%,62% 86%,50% 97%,40% 87%,28% 95%,20% 83%,8% 88%,10% 72%,0% 62%,7% 48%,0% 36%)}
   .bubble.shout .tail{display:none}
   .bubble.empty{color:#999}
+  .bubble.whisper{border-style:dashed;color:#666;font-style:italic;background:#fafafa}
+  .bubble.whisper .tail{background:#fafafa}
+  .bubble.love{background:#ffd9e8;border-color:#e23b7a;color:#8a1340}
+  .bubble.love .tail{background:#ffd9e8;border-color:#e23b7a}
   .readcanvas .bubble{cursor:default}
   .listenbar{display:flex;gap:8px;align-items:center;margin:0 2px 10px;flex-wrap:wrap}
   .aloud{border:2px solid var(--ink);background:var(--yellow);color:#241700;border-radius:10px;cursor:pointer;
@@ -213,6 +217,13 @@
     flex-direction:column;align-items:center;justify-content:center;gap:3px;font-weight:800;font-size:.66rem;color:#111;box-shadow:1.5px 1.5px 0 var(--ink)}
   .themechip[aria-pressed="true"]{outline:3px solid var(--ink);outline-offset:2px}
   .themechip .dot{width:20px;height:20px;border-radius:50%;border:2px solid #111}
+  .cmp{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+  .cmpcard{border:2.5px solid var(--ink);border-radius:12px;padding:12px 11px;box-shadow:2px 2px 0 var(--ink)}
+  .cmpcard.free{background:var(--panel)}
+  .cmpcard.prem{background:linear-gradient(135deg,#fff6db,#ffe8a8);color:#3a2a00;border-color:#7a5a00;box-shadow:2px 2px 0 #7a5a00}
+  .cmph{font-family:var(--pow);font-size:1.15rem;text-align:center;margin-bottom:9px;letter-spacing:.02em}
+  .cmpcard ul{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:7px}
+  .cmpcard li{font-size:.76rem;font-weight:700;line-height:1.22}
   .confetti{position:fixed;top:-20px;font-size:1.5rem;z-index:60;pointer-events:none;animation:fall linear forwards}
   @keyframes fall{to{transform:translateY(110vh) rotate(540deg);opacity:.2}}
   .bubble.speaking,.cover.speaking{outline:3px solid var(--accent);outline-offset:1px;
@@ -242,9 +253,10 @@
   .sheet textarea{width:100%;font-family:var(--comic);font-weight:700;font-size:1.05rem;padding:11px 13px;border-radius:11px;
     border:2px solid var(--line);background:var(--bg);color:var(--ink);outline:none;min-height:64px;resize:vertical}
   .sheet textarea:focus-visible{border-color:var(--accent2)}
-  .typerow{display:flex;gap:8px;margin:12px 0}
-  .typerow button{flex:1;border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:11px;cursor:pointer;
-    font-weight:700;font-size:.85rem;padding:10px 6px;display:flex;flex-direction:column;align-items:center;gap:3px}
+  .typerow{display:flex;gap:8px;margin:12px 0;flex-wrap:wrap}
+  .typerow button{flex:1 1 28%;border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:11px;cursor:pointer;
+    font-weight:700;font-size:.82rem;padding:10px 4px;display:flex;flex-direction:column;align-items:center;gap:3px}
+  .typerow button.locked{opacity:.65}
   .typerow button[aria-pressed="true"]{border-color:var(--accent2);background:var(--accent-soft)}
   .typerow button .e{font-size:1.3rem}
   .sheet .row{display:flex;gap:9px;margin-top:4px}
@@ -405,6 +417,11 @@ const T={
    perkBadge:"Insignia Premium ⭐",perkBadgeD:"Una estrellita dorada junto al nombre",
    themePick:"Elige un tema de colores:",themeClassic:"Clásico",themeGold:"Oro",themeCandy:"Caramelo",themeOcean:"Océano",
    homeWord:"Inicio",
+   premMorePages:"📚 Hazte Premium para escanear LIBROS enteros ⭐",premLocked:"⭐ Este estilo es solo Premium",
+   typeWhisper:"Susurra",typeLove:"Amor",freeLabel:"GRATIS",premLabel:"PREMIUM",
+   cmpFreePages:"Escanea 2 páginas",cmpPremPages:"Escanea LIBROS enteros (sin límite)",cmpLangs:"133 idiomas",
+   cmpAloud:"Leer en voz alta",cmpStylesFree:"3 estilos de globo",cmpStylesPrem:"5 estilos (susurro + amor)",
+   cmpSaveFree:"Guardar con marca de agua",cmpSavePrem:"Marco DORADO, sin marca",cmpThemes:"4 temas de colores",cmpBadge:"Insignia ⭐",
    noOCR:"No se pudo cargar el lector. Revisa tu internet y recarga."},
  en:{tag:"Read real comics in 100+ languages · or make your own",
    doorScanT:"SCAN",doorScanD:"Take a photo of a real comic → in your language",
@@ -448,6 +465,11 @@ const T={
    perkBadge:"Premium badge ⭐",perkBadgeD:"A little gold star by the name",
    themePick:"Pick a color theme:",themeClassic:"Classic",themeGold:"Gold",themeCandy:"Candy",themeOcean:"Ocean",
    homeWord:"Home",
+   premMorePages:"📚 Go Premium to scan WHOLE books ⭐",premLocked:"⭐ That style is Premium only",
+   typeWhisper:"Whisper",typeLove:"Love",freeLabel:"FREE",premLabel:"PREMIUM",
+   cmpFreePages:"Scan 2 pages",cmpPremPages:"Scan WHOLE books (no limit)",cmpLangs:"133 languages",
+   cmpAloud:"Read aloud",cmpStylesFree:"3 bubble styles",cmpStylesPrem:"5 styles (whisper + love)",
+   cmpSaveFree:"Save with watermark",cmpSavePrem:"GOLDEN frame, no watermark",cmpThemes:"4 color themes",cmpBadge:"Badge ⭐",
    noOCR:"Couldn't load the reader. Check your internet and reload."}
 };
 let ui="es"; const L=()=>T[ui];
@@ -466,6 +488,7 @@ function cycleSpeed(){speakRate=RATES[(rateIdx()+1)%RATES.length].r;
   const b=$("speed");if(b)b.textContent=speedLabel();}
 try{const dl=localStorage.getItem("comicKMM.lang");if(dl)defaultLang=dl;}catch(e){}
 let premium=false, skin="classic";
+const FREE_PAGES=2;
 try{premium=localStorage.getItem("comicKMM.premium")==="1";}catch(e){}
 try{const sk=localStorage.getItem("comicKMM.skin");if(sk)skin=sk;}catch(e){}
 function applySkin(){const s=(premium&&skin&&skin!=="classic")?skin:"";
@@ -627,8 +650,13 @@ function openComic(id){cur=comics.find(c=>c.id===id);if(!cur)return home();
 function updateBadge(){const h=$("brandname");if(!h)return;let b=$("prembadgeEl");
   if(premium){if(!b){b=document.createElement("span");b.id="prembadgeEl";b.className="prembadge";b.textContent="⭐ Premium";h.after(b);}}
   else if(b)b.remove();}
-function perkLi(e,t,d){return `<li><span class="pe">${e}</span><div><div>${esc(t)}</div>
-  <div style="font-weight:600;color:var(--muted);font-size:.8rem">${esc(d)}</div></div></li>`;}
+function cmpHTML(l){
+  const free=["📸 "+l.cmpFreePages,"🌍 "+l.cmpLangs,"🔊 "+l.cmpAloud,"✏️ "+l.cmpStylesFree,"💾 "+l.cmpSaveFree];
+  const prem=["📚 "+l.cmpPremPages,"🌍 "+l.cmpLangs,"🔊 "+l.cmpAloud,"✨ "+l.cmpStylesPrem,"🖼 "+l.cmpSavePrem,"🎨 "+l.cmpThemes,"⭐ "+l.cmpBadge];
+  return `<div class="cmp">
+    <div class="cmpcard free"><div class="cmph">🆓 ${l.freeLabel}</div><ul>${free.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>
+    <div class="cmpcard prem"><div class="cmph">👑 ${l.premLabel}</div><ul>${prem.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>
+  </div>`;}
 function themePickerHTML(l){const ts=[["classic",l.themeClassic,"#e23b55"],["gold",l.themeGold,"#e8b529"],["candy",l.themeCandy,"#ff5ca8"],["ocean",l.themeOcean,"#17a2c4"]];
   return `<div style="font-weight:700;text-align:center;margin:4px 0 2px">${l.themePick}</div>
    <div class="themerow">${ts.map(t=>`<button class="themechip" data-sk="${t[0]}" aria-pressed="${skin===t[0]}">
@@ -639,11 +667,7 @@ function premiumScreen(){const l=L();stopDemo();stopSpeak();stopCam();
     <div class="premhero"><div class="crown">👑</div><h2>${l.premiumTitle}</h2>
       <div class="sub">${l.premiumSub}</div>
       <div class="price">${premium?l.premiumHave:(l.premiumPrice()+' <s>$4.99</s> &nbsp; <b>'+l.premiumFree+'</b>')}</div></div>
-    <ul class="perks">
-      ${perkLi("🎨",l.perkThemes,l.perkThemesD)}
-      ${perkLi("🖼",l.perkFrame,l.perkFrameD)}
-      ${perkLi("⭐",l.perkBadge,l.perkBadgeD)}
-    </ul>
+    ${cmpHTML(l)}
     ${premium?themePickerHTML(l):`<button class="unlockbtn" id="unlock">🎁 ${l.premiumUnlock}</button>`}
   </section>`;
   $("back").onclick=home;
@@ -680,7 +704,8 @@ async function openCamera(){const l=L();stopDemo();stopSpeak();stopCam();camPage
   const vid=$("camvid");vid.srcObject=camStream;
   $("snap").onclick=snapPage;$("camdone").onclick=finishCamera;}
 function wireCamErr(){const r=$("camretry");if(r)r.onclick=openCamera;const h=$("camhome");if(h)h.onclick=()=>{stopCam();home();};}
-function snapPage(){const l=L();const vid=$("camvid");if(!vid||!vid.videoWidth)return;
+function snapPage(){const l=L();if(!premium&&camPages.length>=FREE_PAGES){toast(l.premMorePages);return;}
+  const vid=$("camvid");if(!vid||!vid.videoWidth)return;
   const max=1100,vw=vid.videoWidth,vh=vid.videoHeight,sc=Math.min(1,max/Math.max(vw,vh));
   const w=Math.round(vw*sc),h=Math.round(vh*sc);
   const c=document.createElement("canvas");c.width=w;c.height=h;c.getContext("2d").drawImage(vid,0,0,w,h);
@@ -696,7 +721,8 @@ async function finishCamera(){if(!camPages.length)return;const imgs=camPages.sli
 
 /* also accept picked image files (used only if ever re-enabled) */
 scanfile.onchange=async e=>{const files=[...e.target.files];scanfile.value="";if(!files.length)return;
-  const imgs=[];for(const f of files){const im=await processImg(f,1100);if(im)imgs.push(im);}
+  let imgs=[];for(const f of files){const im=await processImg(f,1100);if(im)imgs.push(im);}
+  if(!premium&&imgs.length>FREE_PAGES){imgs=imgs.slice(0,FREE_PAGES);toast(L().premMorePages);}
   if(!imgs.length)return;
   cur={id:uid(),title:"",kind:"scan",ts:Date.now(),tr:{},panels:[]};comics.unshift(cur);readLang="original";await runOCR(imgs);};
 
@@ -796,13 +822,16 @@ function openBubbleSheet(){const l=L();const{pi,bi}=editingBubble;const b=cur.pa
     <div class="typerow">
       <button data-type="speak" aria-pressed="${b.type==="speak"}"><span class="e">💬</span>${l.typeSpeak}</button>
       <button data-type="think" aria-pressed="${b.type==="think"}"><span class="e">💭</span>${l.typeThink}</button>
-      <button data-type="shout" aria-pressed="${b.type==="shout"}"><span class="e">💥</span>${l.typeShout}</button></div>
+      <button data-type="shout" aria-pressed="${b.type==="shout"}"><span class="e">💥</span>${l.typeShout}</button>
+      <button data-type="whisper" class="${premium?"":"locked"}" aria-pressed="${b.type==="whisper"}"><span class="e">🤫</span>${l.typeWhisper}${premium?"":" 🔒"}</button>
+      <button data-type="love" class="${premium?"":"locked"}" aria-pressed="${b.type==="love"}"><span class="e">💗</span>${l.typeLove}${premium?"":" 🔒"}</button></div>
     <div class="row"><button class="sbtn del" id="bdel">🗑 ${l.delBubble}</button>
       <button class="sbtn done" id="bdone">${l.done}</button></div></div>`;
   document.body.appendChild(sheet);
   const ta=$("btext");setTimeout(()=>ta.focus(),60);ta.oninput=()=>{b.text=ta.value;};
-  sheet.querySelectorAll("[data-type]").forEach(btn=>btn.onclick=()=>{b.type=btn.dataset.type;
-    sheet.querySelectorAll("[data-type]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.type===b.type));});
+  sheet.querySelectorAll("[data-type]").forEach(btn=>btn.onclick=()=>{const ty=btn.dataset.type;
+    if((ty==="whisper"||ty==="love")&&!premium){toast(L().premLocked);return;}
+    b.type=ty;sheet.querySelectorAll("[data-type]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.type===b.type));});
   const finish=()=>{b.text=ta.value;cur.tr={};closeSheet();saveC();editor();};
   $("bdel").onclick=()=>{cur.panels[pi].bubbles.splice(bi,1);cur.tr={};closeSheet();saveC();editor();};
   $("bdone").onclick=finish;

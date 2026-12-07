@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Comic KMM</title>
+<title>ComicVerse</title>
 <meta name="description" content="Lee cómics reales en tu idioma, o haz el tuyo.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bangers&family=Comic+Neue:wght@400;700&family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap">
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@4.1.4/dist/tesseract.min.js"></script>
@@ -50,6 +50,7 @@
   .logo{width:42px;height:42px;flex:none;border-radius:11px;display:grid;place-items:center;font-size:22px;
     background:var(--yellow);border:2.5px solid var(--ink);box-shadow:2px 2px 0 var(--ink)}
   .brand h1{font-family:var(--pow);font-size:1.6rem;line-height:1;letter-spacing:.02em}
+  .brand h1 .kmmtag{font-family:var(--head);font-size:.46em;letter-spacing:.1em;color:var(--accent2);vertical-align:super}
   .brand p{margin:1px 0 0;color:var(--muted);font-size:.76rem}
   .seg{display:inline-flex;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:3px;flex:none}
   .seg button{border:0;background:none;color:var(--muted);font-size:.8rem;font-weight:700;padding:5px 11px;border-radius:999px;cursor:pointer}
@@ -281,7 +282,7 @@
 <div class="wrap">
   <header class="top">
     <div class="brand"><div class="logo">💥</div>
-      <div><h1 id="brandname">Comic KMM</h1><p id="t-tag">Lee cómics reales en tu idioma · o haz el tuyo</p></div></div>
+      <div><h1 id="brandname">ComicVerse</h1><p id="t-tag">Lee cómics reales en tu idioma · o haz el tuyo</p></div></div>
     <div class="seg" role="group" aria-label="UI language">
       <button id="ui-es" aria-pressed="true">ES</button>
       <button id="ui-en" aria-pressed="false">EN</button>
@@ -997,17 +998,17 @@ async function renderComicToCanvas(){const GAP=16,PAD=16,MAXW=900;
   if(premium){ctx.lineWidth=12;ctx.strokeStyle="#e8b529";ctx.strokeRect(6,6,c.width-12,c.height-12);
     ctx.lineWidth=3;ctx.strokeStyle="#7a5a00";ctx.strokeRect(13,13,c.width-26,c.height-26);
     ctx.fillStyle="#8a6800";ctx.textAlign="right";ctx.textBaseline="bottom";
-    ctx.font='700 14px system-ui,sans-serif';ctx.fillText("⭐ Comic KMM Premium",c.width-PAD,c.height-9);}
+    ctx.font='700 14px system-ui,sans-serif';ctx.fillText("⭐ ComicVerse Premium",c.width-PAD,c.height-9);}
   else{ctx.fillStyle="rgba(0,0,0,.4)";ctx.textAlign="right";ctx.textBaseline="bottom";
-    ctx.font='700 13px system-ui,sans-serif';ctx.fillText("Comic KMM",c.width-PAD,c.height-6);}
+    ctx.font='700 13px system-ui,sans-serif';ctx.fillText("ComicVerse",c.width-PAD,c.height-6);}
   return c;}
 async function savePicture(){const l=L();if(!cur)return;stopSpeak();toast(l.savingPic);
   let canvas;try{canvas=await renderComicToCanvas();}catch(e){toast(l.saveErr);return;}
   canvas.toBlob(async blob=>{if(!blob){toast(l.saveErr);return;}
-    const name=((cur.title||l.untitled).replace(/[^\w\- ]+/g,"").trim()||"ComicKMM")+".png";
+    const name=((cur.title||l.untitled).replace(/[^\w\- ]+/g,"").trim()||"ComicVerse")+".png";
     try{const file=new File([blob],name,{type:"image/png"});
       if(navigator.canShare&&navigator.canShare({files:[file]})){
-        try{await navigator.share({files:[file],title:cur.title||"Comic KMM"});return;}
+        try{await navigator.share({files:[file],title:cur.title||"ComicVerse"});return;}
         catch(e){if(e&&e.name==="AbortError")return;}}}catch(e){}
     const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download=name;
     document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);

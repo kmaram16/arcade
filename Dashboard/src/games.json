@@ -814,6 +814,39 @@
     "buildUrl": "https://kmaram16.github.io/genesis/"
   },
   {
+    "id": "cine",
+    "name": "Cine KMM",
+    "tagline": "Pelis gratis y legales con subtítulos y voz en cualquier idioma.",
+    "icon": "🎬",
+    "accent": [
+      "#e50914",
+      "#0b1020"
+    ],
+    "status": "ready",
+    "devPort": 5231,
+    "folder": "CineKMM",
+    "kind": "app",
+    "category": "Cine",
+    "static": true,
+    "buildUrl": "cine/"
+  },
+  {
+    "id": "miarcade",
+    "name": "Mi Arcade",
+    "tagline": "Mi arcade de juegos elegidos: 45+ juegos que se juegan aquí dentro, chat en vivo y '➕ añade tu juego'.",
+    "icon": "🕹️",
+    "accent": [
+      "#00e5ff",
+      "#ff2bd6"
+    ],
+    "status": "ready",
+    "devPort": 5245,
+    "folder": "miarcade",
+    "kind": "app",
+    "category": "Consola",
+    "buildUrl": "https://kmaram16.github.io/mi/"
+  },
+  {
     "id": "kmmcars",
     "name": "KMM Cars Models Drive",
     "tagline": "Juego de coches: carreras, ciudad, acrobacias y modo Batalla con misiles y bombas. Con volante y simulador. Para PC.",
@@ -927,5 +960,21 @@
     "devPort": 5224,
     "difficulty": "Medium",
     "folder": "KmmHeroes"
+  },
+  {
+    "id": "comic",
+    "name": "Comic KMM",
+    "tagline": "Saca foto a un cómic real y léelo en tu idioma, o crea el tuyo con globos de diálogo.",
+    "icon": "💥",
+    "accent": [
+      "#2e7be0",
+      "#e23b55"
+    ],
+    "status": "ready",
+    "devPort": 5240,
+    "kind": "app",
+    "category": "Crear",
+    "folder": "comic",
+    "buildUrl": "comic/"
   }
 ]

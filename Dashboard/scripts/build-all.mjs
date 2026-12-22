@@ -82,6 +82,18 @@ for (const game of games) {
     console.log(`  ${dim('○')} ${game.id.padEnd(16)} ${dim('folder not found — skipped')}`);
     continue;
   }
+  // Static games (plain single index.html, no Vite build) are copied as-is.
+  if (game.static) {
+    const dest = join(distRoot, game.id);
+    mkdirSync(dest, { recursive: true });
+    cpSync(folder, dest, {
+      recursive: true,
+      filter: (s) => !/[\\/]node_modules([\\/]|$)/.test(s)
+    });
+    console.log(`  ${green('✓')} ${game.id.padEnd(16)} ${dim('static copy (no build)')}`);
+    built.push(game.id);
+    continue;
+  }
   if (!viteBuild(folder, './', game.id)) {
     failed.push(game.id);
     continue;

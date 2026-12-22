@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cine KMM — Pelis en cualquier idioma</title>
+<style>
+  :root{
+    --bg:#070910; --bg2:#10131f; --card:#161a2b; --card2:#1e2440;
+    --red:#e23b4e; --gold:#ffcf5c; --ink:#f3f4ff; --mut:#99a0c6;
+    --line:#2a2f52; --good:#3fbf8f; --violet:#8a52d6;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    background:radial-gradient(1200px 500px at 50% -8%,#241a3a 0,var(--bg) 60%);
+    color:var(--ink);min-height:100vh}
+  .wrap{max-width:1000px;margin:0 auto;padding:16px 14px 70px}
+  header{text-align:center;padding:10px 0}
+  h1{font-size:clamp(24px,5.5vw,38px);margin:.1em 0}
+  .peli{color:var(--red)} .kmm{color:var(--gold)}
+  .sub{color:var(--mut);font-size:13px;margin:4px 0 0}
+  .toprow{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+  .pill{background:var(--card);border:1px solid var(--line);color:var(--ink);
+    border-radius:999px;padding:7px 14px;font-size:13px;cursor:pointer;font-weight:600}
+  .pill.on{background:var(--gold);color:#201700;border-color:var(--gold)}
+  .pill.eng.on{background:var(--good);color:#04130d;border-color:var(--good)}
+  .pill.eng.max{background:var(--violet);color:#fff;border-color:var(--violet)}
+  .pill.voice.on{background:var(--red);color:#fff;border-color:var(--red)}
+
+  .controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:center;margin:14px 0}
+  select{background:var(--bg2);border:1px solid var(--line);color:var(--ink);
+    border-radius:10px;padding:10px 12px;font-size:15px;max-width:100%}
+
+  .search{display:flex;gap:8px;margin:10px 0}
+  .search input{flex:1;background:var(--bg2);border:1px solid var(--line);color:var(--ink);
+    border-radius:12px;padding:13px 15px;font-size:16px;outline:none}
+  .search input:focus{border-color:var(--gold)}
+  .btn{background:linear-gradient(135deg,var(--red),#ff7a3c);color:#fff;border:none;
+    border-radius:12px;padding:0 18px;font-size:15px;font-weight:800;cursor:pointer}
+  .btn.ghost{background:var(--card2);border:1px solid var(--line)}
+
+  .localrow{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 14px}
+  .filebtn{flex:1;min-width:200px;text-align:center;background:var(--card);border:1px dashed var(--line);
+    border-radius:12px;padding:12px;color:var(--mut);cursor:pointer;font-size:14px}
+  .filebtn b{color:var(--gold)}
+  input[type=file]{display:none}
+
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:8px}
+  .film{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;
+    cursor:pointer;transition:transform .12s,border-color .12s}
+  .film:hover{transform:translateY(-3px);border-color:var(--gold)}
+  .film img{width:100%;aspect-ratio:3/4;object-fit:cover;background:var(--bg2);display:block}
+  .film .t{padding:8px 10px;font-size:13px;line-height:1.3}
+  .film .y{color:var(--mut);font-size:11px}
+
+  .player{margin-top:10px;display:none}
+  .videowrap{position:relative;background:#000;border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+  video{width:100%;display:block;max-height:62vh;background:#000}
+  .capbox{position:absolute;left:0;right:0;bottom:12px;text-align:center;pointer-events:none;padding:0 12px}
+  .cap{display:inline-block;background:rgba(0,0,0,.66);color:#fff;font-size:clamp(16px,2.6vw,24px);
+    font-weight:600;line-height:1.35;padding:4px 12px;border-radius:8px;max-width:92%;
+    text-shadow:0 1px 2px #000}
+  .cap .orig{display:block;font-size:.62em;color:#cdd2f0;font-weight:400;margin-top:2px}
+  .nowtitle{font-size:18px;font-weight:800;margin:12px 2px 2px}
+  .status{color:var(--gold);font-size:13px;min-height:20px;margin:8px 2px;text-align:center}
+  .warn{background:rgba(226,59,78,.12);border:1px solid var(--red);color:#ffd4d9;border-radius:12px;padding:12px;font-size:14px;margin-top:10px}
+  .loading{text-align:center;color:var(--mut);padding:26px 0}
+  .spin{display:inline-block;width:18px;height:18px;border:3px solid rgba(255,255,255,.3);
+    border-top-color:#fff;border-radius:50%;animation:sp .8s linear infinite;vertical-align:-3px}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  .libh{font-size:16px;margin:18px 2px 4px;color:var(--gold)}
+  .libh small{color:var(--mut);font-weight:400;font-size:12px}
+  footer{text-align:center;color:var(--mut);font-size:12px;margin-top:30px;line-height:1.7}
+  .hide{display:none!important}
+  label.cl{font-size:12px;color:var(--mut);margin-right:4px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1><span class="peli">🎬 Cine</span> <span class="kmm">KMM</span></h1>
+    <p class="sub" id="tag"></p>
+    <div class="toprow">
+      <button class="pill on" id="es">🇪🇸 Español</button>
+      <button class="pill" id="en">🇬🇧 English</button>
+    </div>
+  </header>
+
+  <div class="controls">
+    <span><label class="cl" id="lblLang"></label>
+      <select id="lang"></select></span>
+    <button class="pill eng on" id="engine"></button>
+    <button class="pill voice" id="voice"></button>
+  </div>
+
+  <div class="search">
+    <input id="q" autocomplete="off">
+    <button class="btn" id="go"></button>
+  </div>
+
+  <div class="localrow">
+    <label class="filebtn" for="vfile" id="vlabel"></label>
+    <input type="file" id="vfile" accept="video/*">
+    <label class="filebtn" for="sfile" id="slabel"></label>
+    <input type="file" id="sfile" accept=".srt,.vtt,text/plain">
+  </div>
+
+  <h3 class="libh" id="libh"></h3>
+  <div class="grid" id="library"></div>
+
+  <div id="results"></div>
+
+  <div class="player" id="player">
+    <div class="nowtitle" id="nowTitle"></div>
+    <div class="videowrap">
+      <video id="video" controls playsinline></video>
+      <div class="capbox"><span class="cap hide" id="cap"></span></div>
+    </div>
+    <button class="btn" id="aiBtn" style="width:100%;margin-top:10px;padding:13px;background:linear-gradient(135deg,var(--violet),#c04bd6)"></button>
+    <div class="status" id="status"></div>
+  </div>
+
+  <footer id="foot"></footer>
+</div>
+
+<script>
+/* ============================ IDIOMAS ============================ */
+/* [code, nombre, etiquetaMADLAD]  — code=motor rápido, etiqueta=modo máximo */
+const LANGS=[
+["es","Español","Spanish (es)"],["en","English","English (en)"],["fr","Français","French (fr)"],
+["de","Deutsch","German (de)"],["it","Italiano","Italian (it)"],["pt","Português","Portuguese (pt)"],
+["ru","Русский","Russian (ru)"],["zh-CN","中文 (简体)","Mandarin Chinese (zh)"],["ja","日本語","Japanese (ja)"],
+["ko","한국어","Korean (ko)"],["ar","العربية","Arabic (ar)"],["hi","हिन्दी","Hindi (hi)"],
+["bn","বাংলা","Bengali (bn)"],["tr","Türkçe","Turkish (tr)"],["nl","Nederlands","Dutch (nl)"],
+["pl","Polski","Polish (pl)"],["uk","Українська","Ukrainian (uk)"],["ro","Română","Romanian (ro)"],
+["el","Ελληνικά","Greek (el)"],["cs","Čeština","Czech (cs)"],["sv","Svenska","Swedish (sv)"],
+["da","Dansk","Danish (da)"],["fi","Suomi","Finnish (fi)"],["no","Norsk","Norwegian (no)"],
+["hu","Magyar","Hungarian (hu)"],["he","עברית","Hebrew (he)"],["th","ไทย","Thai (th)"],
+["vi","Tiếng Việt","Vietnamese (vi)"],["id","Bahasa Indonesia","Indonesian (id)"],["ms","Bahasa Melayu","Malay (ms)"],
+["fa","فارسی","Persian (fa)"],["ur","اردو","Urdu (ur)"],["ta","தமிழ்","Tamil (ta)"],
+["te","తెలుగు","Telugu (te)"],["ml","മലയാളം","Malayalam (ml)"],["kn","ಕನ್ನಡ","Kannada (kn)"],
+["mr","मराठी","Marathi (mr)"],["gu","ગુજરાતી","Gujarati (gu)"],["pa","ਪੰਜਾਬੀ","Punjabi (pa)"],
+["sw","Kiswahili","Swahili (sw)"],["af","Afrikaans","Afrikaans (af)"],["zu","isiZulu","Zulu (zu)"],
+["yo","Yorùbá","Yoruba (yo)"],["ig","Igbo","Igbo (ig)"],["ha","Hausa","Hausa (ha)"],
+["am","አማርኛ","Amharic (am)"],["so","Soomaali","Somali (so)"],["mg","Malagasy","Malagasy (mg)"],
+["sn","Shona","Shona (sn)"],["xh","isiXhosa","Xhosa (xh)"],["st","Sesotho","Sesotho (st)"],
+["ny","Chichewa","Chichewa (ny)"],["rw","Kinyarwanda","Kinyarwanda (rw)"],["lg","Luganda","Luganda (lg)"],
+["ln","Lingála","Lingala (ln)"],["ak","Twi","Twi (ak)"],["wo","Wolof","Wolof (wo)"],
+["la","Latina","Latin (la)"],["eo","Esperanto","Esperanto (eo)"],["ca","Català","Catalan (ca)"],
+["eu","Euskara","Basque (eu)"],["gl","Galego","Galician (gl)"],["cy","Cymraeg","Welsh (cy)"],
+["ga","Gaeilge","Irish (ga)"],["gd","Gàidhlig","Scottish Gaelic (gd)"],["is","Íslenska","Icelandic (is)"],
+["mt","Malti","Maltese (mt)"],["sq","Shqip","Albanian (sq)"],["sr","Српски","Serbian (sr)"],
+["hr","Hrvatski","Croatian (hr)"],["bs","Bosanski","Bosnian (bs)"],["sl","Slovenščina","Slovenian (sl)"],
+["sk","Slovenčina","Slovak (sk)"],["mk","Македонски","Macedonian (mk)"],["bg","Български","Bulgarian (bg)"],
+["be","Беларуская","Belarusian (be)"],["lt","Lietuvių","Lithuanian (lt)"],["lv","Latviešu","Latvian (lv)"],
+["et","Eesti","Estonian (et)"],["hy","Հայերեն","Armenian (hy)"],["ka","ქართული","Georgian (ka)"],
+["az","Azərbaycan","Azerbaijani (az)"],["kk","Қазақ","Kazakh (kk)"],["ky","Кыргызча","Kyrghyz (ky)"],
+["tg","Тоҷикӣ","Tajik (tg)"],["tk","Türkmençe","Turkmen (tk)"],["uz","Oʻzbek","Uzbek (uz)"],
+["mn","Монгол","Mongolian (mn)"],["ug","ئۇيغۇرچە","Uyghur (ug)"],["ku","Kurdî","Kurdish (Kurmanji) (ku)"],
+["ckb","کوردیی ناوەندی","Kurdish (Sorani) (ckb)"],["ps","پښتو","Pashto (ps)"],["sd","سنڌي","Sindhi (sd)"],
+["ne","नेपाली","Nepali (ne)"],["si","සිංහල","Sinhala (si)"],["km","ខ្មែរ","Khmer (km)"],
+["lo","ລາວ","Lao (lo)"],["my","မြန်မာ","Myanmar (Burmese) (my)"],["jv","Basa Jawa","Javanese (jv)"],
+["su","Basa Sunda","Sundanese (su)"],["ceb","Cebuano","Cebuano (ceb)"],["fil","Filipino","Filipino (fil)"],
+["haw","ʻŌlelo Hawaiʻi","Hawaiian (haw)"],["mi","Māori","Maori (mi)"],["sm","Gagana Samoa","Samoan (sm)"],
+["ht","Kreyòl Ayisyen","Haitian Creole (ht)"],["gn","Avañeʼẽ","Guarani (gn)"],["qu","Runa Simi","Quechua (qu)"],
+["ay","Aymar","Aymara (ay)"],["yi","ייִדיש","Yiddish (yi)"],["as","অসমীয়া","Assamese (as)"],
+["or","ଓଡ଼ିଆ","Odia (Oriya) (or)"],["sa","संस्कृतम्","Sanskrit (sa)"],["bho","भोजपुरी","Bhojpuri (bho)"],
+["mai","मैथिली","Maithili (mai)"],["dv","ދިވެހި","Dhivehi (dv)"],["lb","Lëtzebuergesch","Luxembourgish (lb)"],
+["co","Corsu","Corsican (co)"],["fy","Frysk","W. Frisian (fy)"],["oc","Occitan","Occitan (oc)"]
+];
+
+/* ============================ TEXTOS ============================ */
+const T={
+ es:{
+  tag:"Escribe una peli, mírala y ponle subtítulos en cualquier idioma 🌍 · pelis gratis y legales + las tuyas",
+  lblLang:"Idioma de subtítulos:",
+  engFast:"⚡ Rápido (~130)", engMax:"🌍 Máximo MADLAD (230)",
+  voiceOff:"🔇 Voz: no", voiceOn:"🔊 Voz: sí",
+  qph:"Escribe el nombre de una película…", go:"Buscar",
+  vlabel:"🎬 …o abre una peli de <b>tu PC</b>", slabel:"💬 …y sus subtítulos <b>.srt</b> (opcional)",
+  searching:"Buscando pelis gratis…", none:"No encontré pelis con ese nombre. Prueba otro título (en inglés funciona mejor).",
+  loadingFilm:"Cargando la película…", noSubs:"Esta peli no trae subtítulos para traducir. Sube un archivo .srt o prueba otra. (Para traducir hace falta que la peli tenga subtítulos.)",
+  gotSubs:n=>`¡Subtítulos listos! (${n} líneas) Traduciendo mientras ves 🎉`,
+  localReady:"Peli de tu PC cargada. Dale al play ▶️",
+  localNoSub:"Peli cargada, pero sin .srt no puedo poner subtítulos traducidos. Sube un .srt.",
+  foot:"Cine KMM · Hecho por Kamyar 🍿 · Pelis gratis y legales de archive.org<br>Las pelis nuevas de cine NO son gratis — solo sus dueños pueden darlas. Aquí solo hay pelis libres y las tuyas.",
+  playErr:"No pude reproducir esta peli (puede estar rota en el archivo). Prueba otra.",
+  libh:"📚 Pelis gratis — toca una para verla", libhSmall:"(las que tienen 👻 son de miedo: pregunta a un adulto)",
+  aiBtn:"✨ Crear subtítulos con IA (la IA escucha la peli)",
+  aiDl:p=>`Descargando la IA una sola vez… ${p}% (espera)`,
+  aiReading:"Leyendo la peli…", aiDecoding:"Preparando el sonido…",
+  aiListening:"🎧 La IA está escuchando y escribiendo los subtítulos… puede tardar, no cierres la página",
+  aiListeningP:p=>`🎧 Escuchando… ${p}%  ·  ¡ya puedes darle play y ver los subtítulos aparecer!`,
+  aiNone:"La IA no oyó diálogos (quizá la peli es muda o sin voces).",
+  aiErr:"No pude crear subtítulos (la peli puede ser muy larga para la memoria). Prueba un dibujo cortito o una peli de tu PC.",
+  aiNotReady:"La IA todavía se está cargando, espera unos segundos y vuelve a tocar.",
+  aiTooLong:m=>`Esta peli dura ${m} min — ¡demasiado larga para la IA! 😅 Prueba un dibujo cortito: Superman, Popeye, Betty Boop, Mighty Mouse…`,
+  noVoice:n=>`Tu PC no tiene voz para ${n} 😕. Verás los subtítulos, pero sin voz. Prueba otro idioma (Español, English, Français…) para oír la voz.`
+ },
+ en:{
+  tag:"Type a movie, watch it, and add subtitles in any language 🌍 · free legal films + your own",
+  lblLang:"Subtitle language:",
+  engFast:"⚡ Fast (~130)", engMax:"🌍 Max MADLAD (230)",
+  voiceOff:"🔇 Voice: off", voiceOn:"🔊 Voice: on",
+  qph:"Type a movie name…", go:"Search",
+  vlabel:"🎬 …or open a movie from <b>your PC</b>", slabel:"💬 …and its <b>.srt</b> subtitles (optional)",
+  searching:"Searching free movies…", none:"No movies found with that name. Try another title.",
+  loadingFilm:"Loading the movie…", noSubs:"This movie has no subtitles to translate. Upload a .srt file or try another. (Translating needs the film to have subtitles.)",
+  gotSubs:n=>`Subtitles ready! (${n} lines) Translating as you watch 🎉`,
+  localReady:"Your movie is loaded. Press play ▶️",
+  localNoSub:"Movie loaded, but without a .srt I can't show translated subtitles. Upload a .srt.",
+  foot:"Cine KMM · Made by Kamyar 🍿 · Free legal films from archive.org<br>Brand-new cinema movies are NOT free — only their owners can provide them. Here are only free films and your own.",
+  playErr:"Couldn't play this film (the file may be broken). Try another.",
+  libh:"📚 Free films — tap one to watch", libhSmall:"(the ones with 👻 are scary: ask a grown-up)",
+  aiBtn:"✨ Make subtitles with AI (the AI listens to the movie)",
+  aiDl:p=>`Downloading the AI one time… ${p}% (please wait)`,
+  aiReading:"Reading the movie…", aiDecoding:"Preparing the sound…",
+  aiListening:"🎧 The AI is listening and writing subtitles… this can take a while, keep the page open",
+  aiListeningP:p=>`🎧 Listening… ${p}%  ·  you can press play and watch the subtitles appear!`,
+  aiNone:"The AI didn't hear any dialogue (maybe the film is silent).",
+  aiErr:"Couldn't make subtitles (the film may be too long for memory). Try a short cartoon or a film from your PC.",
+  aiNotReady:"The AI is still loading, wait a few seconds and tap again.",
+  aiTooLong:m=>`This film is ${m} min long — too long for the AI! 😅 Try a short cartoon: Superman, Popeye, Betty Boop, Mighty Mouse…`,
+  noVoice:n=>`Your PC has no voice for ${n} 😕. You'll still see subtitles, but no voice. Try another language (Spanish, English, French…) to hear the voice.`
+ }
+};
+let UI="es";
+const $=id=>document.getElementById(id);
+
+/* ============ BIBLIOTECA DE PELIS GRATIS (archive.org) ============ */
+/* [identificador, nombre, ¿da miedo?] */
+const LIBRARY=[
+ ["superman.ep.01.1941.cartoon.maxfleischer","🦸 Superman (1941)",0],
+ ["2_20240410_202404","🦸 Captain Marvel (1941)",0],
+ ["batman-1943-colorized","🦇 Batman (1943)",0],
+ ["captain-america_202508","🛡️ Captain America (1944)",0],
+ ["flash-gordon-episode-1-1936-colorized-serial-720p-hd","🚀 Flash Gordon (1936)",0],
+ ["buck-rogers-1939-e-12-war-of-the-planets","🚀 Buck Rogers (1939)",0],
+ ["popeye-the-sailor-1933-episodes-31-to-40","⚓ Popeye el Marino",0],
+ ["betty-boop-cartoons_202601","🎀 Betty Boop",0],
+ ["All-Silent-Felix-The-Cat-Cartoons","🐱 Felix the Cat",0],
+ ["a-fight-to-the-finish_202508","🐭 Mighty Mouse",0],
+ ["the-cats-meow_202308","😺 Krazy Kat",0],
+ ["the-lost-world-1925_202505","🦕 The Lost World (1925)",0],
+ ["santa-claus-conquers-the-martians-1964_202511","🎅 Santa vs Marcianos",0],
+ ["plan-9-from-outer-space-1959","🛸 Plan 9 from Outer Space",0],
+ ["robot-monster-1953","🤖 Robot Monster (1953)",0],
+ ["53TeenagersFromOuterSpace","👽 Teenagers from Outer Space",0],
+ ["BusterKeatonTheGeneral1926","🚂 Buster Keaton: The General",0],
+ ["Brzdac1921","🎩 Chaplin: The Kid",0],
+ ["mc-lintock-1963_202606","🤠 McLintock! (1963)",0],
+ ["Ad9AngelAndTheBadmanJohnWayneGailRussellBlackAndWhiteEnglishFullMoviesWesternFilm","🤠 Angel and the Badman",0],
+ ["NightOfTheLivingDead720p1968","👻 Night of the Living Dead",1],
+ ["house-on-haunted-hill-1959-by-william-castle","👻 House on Haunted Hill",1],
+ ["1960TheLittleShopOfHorrors","👻 Little Shop of Horrors",1],
+ ["nosferatu.-1922.","👻 Nosferatu (1922)",1]
+];
+function renderLibrary(){
+  const g=$("library"); g.innerHTML="";
+  LIBRARY.forEach(f=>{
+    const card=document.createElement("div"); card.className="film";
+    const img=document.createElement("img");
+    img.src="https://archive.org/services/img/"+encodeURIComponent(f[0]);
+    img.loading="lazy"; img.onerror=()=>{img.style.visibility="hidden";};
+    const ti=document.createElement("div"); ti.className="t"; ti.textContent=f[1];
+    card.appendChild(img); card.appendChild(ti);
+    card.onclick=()=>playArchive(f[0], f[1]);
+    g.appendChild(card);
+  });
+}
+
+/* ============================ ESTADO ============================ */
+let engineMax=false;      // ⚡ rápido por defecto
+let voiceOn=true;         // 🔊 la voz empieza ENCENDIDA (se puede apagar)
+let cues=[];              // {start,end,text}
+let curIdx=-1;
+const cache=new Map();    // clave: code|texto -> traducción
+let voices=[];
+
+/* ====================== CONSTRUIR UI ====================== */
+(function(){
+  const sel=$("lang");
+  LANGS.forEach((l,i)=>{const o=document.createElement("option");o.value=i;o.textContent=l[1];sel.appendChild(o);});
+  sel.value=0; // Español
+})();
+
+function applyUI(){
+  const t=T[UI];
+  $("tag").textContent=t.tag;
+  $("lblLang").textContent=t.lblLang;
+  $("engine").textContent=engineMax?t.engMax:t.engFast;
+  $("engine").classList.toggle("max",engineMax);
+  $("engine").classList.toggle("on",!engineMax);
+  $("voice").textContent=voiceOn?t.voiceOn:t.voiceOff;
+  $("voice").classList.toggle("on",voiceOn);
+  $("q").placeholder=t.qph;
+  $("go").textContent=t.go;
+  $("vlabel").innerHTML=t.vlabel;
+  $("slabel").innerHTML=t.slabel;
+  $("foot").innerHTML=t.foot;
+  $("aiBtn").textContent=t.aiBtn;
+  $("libh").innerHTML=t.libh+' <small>'+t.libhSmall+'</small>';
+  document.documentElement.lang= UI==="es"?"es":"en";
+}
+$("es").onclick=()=>{UI="es";$("es").classList.add("on");$("en").classList.remove("on");applyUI();};
+$("en").onclick=()=>{UI="en";$("en").classList.add("on");$("es").classList.remove("on");applyUI();};
+$("engine").onclick=()=>{engineMax=!engineMax;cache.clear();applyUI();};
+$("voice").onclick=()=>{
+  voiceOn=!voiceOn;applyUI();
+  try{ $("video").muted = voiceOn; }catch(e){}   // dub: silenciar voz original
+  if(!voiceOn&&window.speechSynthesis)speechSynthesis.cancel();
+};
+// cambiar de idioma: volver a traducir los subtítulos al nuevo idioma al instante
+$("lang").addEventListener("change",()=>{
+  voiceWarned="";
+  curIdx=-1;
+  $("cap").classList.add("hide");
+  if(window.speechSynthesis) speechSynthesis.cancel();
+  if(cues.length) onTick();   // re-traduce el subtítulo actual al nuevo idioma
+});
+
+if(window.speechSynthesis){
+  const load=()=>{voices=speechSynthesis.getVoices();};
+  load(); speechSynthesis.onvoiceschanged=load;
+}
+
+/* ====================== TRADUCCIÓN ====================== */
+async function translate(text, idx){
+  text=(text||"").trim();
+  if(!text) return "";
+  const L=LANGS[idx];
+  const key=(engineMax?"M:":"F:")+L[0]+"|"+text;
+  if(cache.has(key)) return cache.get(key);
+  let out="";
+  try{
+    out = engineMax ? await transMadlad(text,L[2]) : await transFast(text,L[0]);
+  }catch(e){ out=""; }
+  if(!out) out=text; // si falla, deja el original
+  cache.set(key,out);
+  return out;
+}
+// Traduce VARIAS líneas juntas (con contexto) => frases más naturales
+async function translateWindow(from, idx){
+  const L=LANGS[idx], pfx=(engineMax?"M:":"F:")+L[0]+"|";
+  const group=[], gi=[];
+  for(let i=from;i<Math.min(from+8,cues.length);i++){
+    const tx=(cues[i].text||"").trim();
+    if(tx && !cache.has(pfx+tx)){ group.push(tx); gi.push(i); }
+  }
+  if(!group.length) return;
+  let outs=null;
+  try{
+    const joined=group.join("\n");
+    const res= engineMax ? await transMadlad(joined,L[2]) : await transFast(joined,L[0]);
+    const parts=(res||"").split("\n").map(s=>s.trim()).filter((_,k)=>true);
+    if(parts.length===group.length) outs=parts;
+  }catch(e){ outs=null; }
+  if(outs){
+    for(let k=0;k<group.length;k++) cache.set(pfx+group[k], outs[k]||group[k]);
+  }else{
+    // si no cuadran las líneas, traduce una por una
+    for(let k=0;k<group.length;k++){
+      let r=""; try{ r= engineMax ? await transMadlad(group[k],L[2]) : await transFast(group[k],L[0]); }catch(e){}
+      cache.set(pfx+group[k], r||group[k]);
+    }
+  }
+}
+// Motor rápido: Google libre, con MyMemory de reserva (ambos CORS-friendly en tu propio sitio)
+async function transFast(text, code){
+  try{
+    const u="https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl="+
+      encodeURIComponent(code)+"&dt=t&q="+encodeURIComponent(text);
+    const r=await fetch(u);
+    if(r.ok){const j=await r.json();
+      if(Array.isArray(j)&&Array.isArray(j[0])) return j[0].map(s=>s[0]).join("");}
+  }catch(e){}
+  // reserva
+  const u2="https://api.mymemory.translated.net/get?q="+encodeURIComponent(text)+"&langpair=auto|"+encodeURIComponent(code);
+  const r2=await fetch(u2); const j2=await r2.json();
+  return (j2&&j2.responseData&&j2.responseData.translatedText)||"";
+}
+// Motor máximo: MADLAD-400 en Hugging Face (Gradio)
+const SPACE="https://darylalim-madlad-400-translate.hf.space";
+async function transMadlad(text, label){
+  const post=await fetch(SPACE+"/gradio_api/call/translate",{
+    method:"POST",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({data:[text,label,512,1,1.0]})});
+  const pj=await post.json(); const id=pj.event_id;
+  if(!id) throw new Error("no id");
+  const get=await fetch(SPACE+"/gradio_api/call/translate/"+id);
+  const body=await get.text();
+  const lines=body.replace(/\r/g,"").split("\n");
+  let last=null;
+  for(const ln of lines){ if(ln.startsWith("data:")){const p=ln.slice(5).trim(); if(p&&p!=="null"&&p.startsWith("["))last=p;} }
+  if(!last) throw new Error("no data");
+  const arr=JSON.parse(last);
+  return Array.isArray(arr)?(arr[0]||""):"";
+}
+
+/* ====================== SUBTÍTULOS ====================== */
+function toSec(t){
+  const m=t.trim().replace(",",".").match(/(\d+):(\d+):(\d+(?:\.\d+)?)/);
+  if(!m) {const m2=t.trim().replace(",",".").match(/(\d+):(\d+(?:\.\d+)?)/); if(m2)return +m2[1]*60+ +m2[2]; return 0;}
+  return +m[1]*3600 + +m[2]*60 + +m[3];
+}
+function parseSubs(txt){
+  const out=[];
+  const clean=txt.replace(/\r/g,"").replace(/^WEBVTT.*\n/,"");
+  const blocks=clean.split(/\n\n+/);
+  for(const b of blocks){
+    const ln=b.split("\n").filter(x=>x.length);
+    let i=0;
+    if(ln[i]&&/^\d+$/.test(ln[i].trim())) i++;
+    if(!ln[i]||!ln[i].includes("-->")) continue;
+    const [a,z]=ln[i].split("-->");
+    const start=toSec(a), end=toSec(z);
+    const text=ln.slice(i+1).join("\n").replace(/<[^>]+>/g,"");
+    if(text) out.push({start,end,text});
+  }
+  return out;
+}
+function setCues(arr){
+  cues=arr||[]; curIdx=-1; $("cap").classList.add("hide");
+  if(cues.length){ status(T[UI].gotSubs(cues.length)); prefetch(0); }
+}
+function loadCues(txt){ setCues(parseSubs(txt)); }
+function prefetch(from){
+  const idx=+$("lang").value;
+  translateWindow(from, idx);          // traduce el grupo con contexto (más natural)
+}
+
+/* ====================== REPRODUCTOR ====================== */
+const video=$("video");
+video.muted = voiceOn;   // si la voz está encendida, se silencia la voz original (dub)
+video.addEventListener("timeupdate",onTick);
+video.addEventListener("error",()=>{ if(video.src) status(T[UI].playErr,true); });
+
+async function onTick(){
+  if(!cues.length) return;
+  const t=video.currentTime;
+  if(curIdx>=0 && t>=cues[curIdx].start && t<=cues[curIdx].end) return;
+  let i=cues.findIndex(c=>t>=c.start && t<=c.end);
+  if(i<0){ // nada ahora
+    if(curIdx!==-1){curIdx=-1; $("cap").classList.add("hide");}
+    return;
+  }
+  if(i===curIdx) return;
+  curIdx=i;
+  const idx=+$("lang").value;
+  await translateWindow(i, idx);   // grupo actual con contexto (frases naturales)
+  prefetch(i+8);                   // adelanta el siguiente grupo
+  const tr=await translate(cues[i].text, idx);
+  if(curIdx!==i) return; // ya cambió
+  const cap=$("cap");
+  cap.innerHTML="";
+  cap.appendChild(document.createTextNode(tr));
+  const o=document.createElement("span"); o.className="orig"; o.textContent=cues[i].text;
+  cap.appendChild(o);
+  cap.classList.remove("hide");
+  speak(tr, idx);
+}
+let voiceWarned="";
+function pickVoice(code){
+  // refrescar la lista (a veces tarda en cargar)
+  voices=(window.speechSynthesis&&speechSynthesis.getVoices())||voices||[];
+  const base=code.toLowerCase().split("-")[0];
+  // SOLO voces cuyo idioma coincide de verdad
+  const matches=voices.filter(v=>v.lang && v.lang.toLowerCase().split(/[-_]/)[0]===base);
+  if(!matches.length) return null;
+  // preferir las que suenan humanas (Natural / Neural / Online / Google)
+  const score=v=>{
+    const n=(v.name||"").toLowerCase(); let s=0;
+    if(n.includes("natural")) s+=6;
+    if(n.includes("neural"))  s+=6;
+    if(n.includes("online"))  s+=4;
+    if(n.includes("google"))  s+=4;
+    if(v.localService===false) s+=3;
+    if(n.includes("microsoft")) s+=1;
+    return s;
+  };
+  matches.sort((a,b)=>score(b)-score(a));
+  return matches[0];
+}
+function speak(text, idx){
+  if(!voiceOn||!window.speechSynthesis) return;
+  const code=LANGS[idx][0];
+  const v=pickVoice(code);
+  if(!v){
+    // tu PC no tiene voz para este idioma: no hables en otro idioma equivocado
+    if(voiceWarned!==code){ voiceWarned=code; status(T[UI].noVoice(LANGS[idx][1])); }
+    return;
+  }
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(text);
+  u.voice=v; u.lang=v.lang;
+  u.rate=1.0; u.pitch=1.0;
+  speechSynthesis.speak(u);
+}
+
+function status(msg,bad){ const s=$("status"); s.textContent=msg; s.style.color=bad?"#ff8a95":"var(--gold)"; }
+
+/* ====================== BUSCAR EN ARCHIVE.ORG ====================== */
+$("go").onclick=search;
+$("q").addEventListener("keydown",e=>{if(e.key==="Enter")search();});
+async function search(){
+  const q=$("q").value.trim(); if(!q) return;
+  const res=$("results");
+  res.innerHTML=`<div class="loading"><span class="spin"></span> ${T[UI].searching}</div>`;
+  const url="https://archive.org/advancedsearch.php?q="+
+    encodeURIComponent('title:('+q+') AND mediatype:(movies)')+
+    "&fl[]=identifier&fl[]=title&fl[]=year&rows=30&page=1&output=json";
+  try{
+    const r=await fetch(url); const j=await r.json();
+    const docs=(j.response&&j.response.docs)||[];
+    if(!docs.length){ res.innerHTML=`<div class="warn">${T[UI].none}</div>`; return; }
+    res.innerHTML="";
+    const grid=document.createElement("div"); grid.className="grid";
+    docs.forEach(d=>{
+      const card=document.createElement("div"); card.className="film";
+      const img=document.createElement("img");
+      img.src="https://archive.org/services/img/"+encodeURIComponent(d.identifier);
+      img.loading="lazy"; img.onerror=()=>{img.style.visibility="hidden";};
+      const ti=document.createElement("div"); ti.className="t";
+      ti.textContent=d.title||d.identifier;
+      const yr=document.createElement("div"); yr.className="y"; yr.textContent=d.year||"";
+      ti.appendChild(yr);
+      card.appendChild(img); card.appendChild(ti);
+      card.onclick=()=>playArchive(d.identifier, d.title||d.identifier);
+      grid.appendChild(card);
+    });
+    res.appendChild(grid);
+  }catch(e){ res.innerHTML=`<div class="warn">${T[UI].none}</div>`; }
+}
+
+async function playArchive(id, title){
+  $("results").innerHTML="";
+  $("player").style.display="block";
+  $("nowTitle").textContent=title;
+  $("cap").classList.add("hide");
+  cues=[]; curIdx=-1; window.__localVideoFile=null;
+  status(`<span class="spin"></span> ${T[UI].loadingFilm}`);
+  $("status").innerHTML=`<span class="spin"></span> ${T[UI].loadingFilm}`;
+  window.scrollTo({top:$("player").offsetTop-10,behavior:"smooth"});
+  try{
+    const r=await fetch("https://archive.org/metadata/"+encodeURIComponent(id));
+    const j=await r.json();
+    const files=j.files||[];
+    const vids=files.filter(f=>/\.(mp4|m4v|ogv|webm)$/i.test(f.name));
+    const score=f=>{const n=(f.name||"").toLowerCase(),fmt=(f.format||"").toLowerCase();
+      if(fmt.indexOf("h.264")>=0||n.endsWith(".ia.mp4"))return 0;
+      if(n.endsWith(".mp4"))return 1; if(n.endsWith(".webm"))return 2; if(n.endsWith(".m4v"))return 3; return 4;};
+    vids.sort((a,b)=>score(a)-score(b));
+    if(!vids.length){ status(T[UI].playErr,true); return; }
+    video.src="https://archive.org/download/"+encodeURIComponent(id)+"/"+encodeURIComponent(vids[0].name);
+    // ¿hay subtítulos?
+    const subf=files.find(f=>/\.(srt|vtt)$/i.test(f.name));
+    if(subf){
+      try{
+        const sr=await fetch("https://archive.org/download/"+encodeURIComponent(id)+"/"+encodeURIComponent(subf.name));
+        loadCues(await sr.text());
+      }catch(e){ status(T[UI].noSubs,true); }
+    }else{
+      status(T[UI].noSubs,true);
+    }
+  }catch(e){ status(T[UI].playErr,true); }
+}
+
+/* ====================== ARCHIVOS DE TU PC ====================== */
+$("vfile").addEventListener("change",e=>{
+  const f=e.target.files[0]; if(!f) return;
+  window.__localVideoFile=f;
+  $("results").innerHTML="";
+  $("player").style.display="block";
+  $("nowTitle").textContent=f.name;
+  cues=[]; curIdx=-1; $("cap").classList.add("hide");
+  video.src=URL.createObjectURL(f);
+  status(cues.length?"":T[UI].localNoSub, !cues.length);
+  if(!cues.length) status(T[UI].localReady);
+  window.scrollTo({top:$("player").offsetTop-10,behavior:"smooth"});
+});
+$("sfile").addEventListener("change",e=>{
+  const f=e.target.files[0]; if(!f) return;
+  const r=new FileReader(); r.onload=()=>loadCues(r.result); r.readAsText(f);
+});
+
+/* ====================== SUBTÍTULOS CON IA (Whisper) ====================== */
+function aiMsg(k,pct){
+  const t=T[UI];
+  if(k==="dl") return t.aiDl(pct);
+  if(k==="reading") return t.aiReading;
+  if(k==="decoding") return t.aiDecoding;
+  if(k==="lp") return t.aiListeningP(pct);
+  if(k==="listening") return t.aiListening;
+  return "…";
+}
+$("aiBtn").onclick=async()=>{
+  if(!video.src){ return; }
+  const dur=video.duration||0;
+  if(dur>25*60){ status(T[UI].aiTooLong(Math.round(dur/60)),true); return; }
+  if(!window.aiTranscribe){ status(T[UI].aiNotReady,true); return; }
+  $("aiBtn").disabled=true;
+  try{
+    const arr=await window.aiTranscribe(
+      (k,pct)=>status(aiMsg(k,pct)),
+      (partial)=>{ cues = partial; if(cues.length && curIdx<0) prefetch(0); }  // van apareciendo
+    );
+    if(!arr||!arr.length){ status(T[UI].aiNone,true); }
+    else { cues=arr; status(T[UI].gotSubs(arr.length)); prefetch(curIdx>=0?curIdx:0); }
+  }catch(e){
+    const msg=(e&&(e.message||e.name))||String(e);
+    status(T[UI].aiErr+"  ▶ ["+msg+"]",true);
+    console.error("AI subtitle error:",e);
+  }
+  $("aiBtn").disabled=false;
+};
+
+applyUI();
+renderLibrary();
+</script>
+
+<!-- La IA que escucha (Whisper, se descarga sola la primera vez) -->
+<script type="module">
+import { pipeline, env } from 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.0.2';
+import * as MP4BoxMod from 'https://cdn.jsdelivr.net/npm/mp4box@0.5.2/+esm';
+const MP4Box = MP4BoxMod.default || MP4BoxMod;
+env.allowLocalModels = false;
+let transcriber = null;
+async function getT(onStatus){
+  if (transcriber) return transcriber;
+  onStatus && onStatus('dl', 0);
+  const hasGPU = !!(navigator.gpu);          // usar la tarjeta gráfica = mucho más rápido
+  try{
+    transcriber = await pipeline('automatic-speech-recognition', 'Xenova/whisper-tiny.en', {
+      device: hasGPU ? 'webgpu' : 'wasm',
+      progress_callback: p => {
+        if (p && p.status === 'progress' && typeof p.progress === 'number')
+          onStatus && onStatus('dl', Math.round(p.progress));
+      }
+    });
+  }catch(e){
+    // si la GPU falla, intenta en modo normal
+    transcriber = await pipeline('automatic-speech-recognition', 'Xenova/whisper-tiny.en', {
+      device: 'wasm',
+      progress_callback: p => {
+        if (p && p.status === 'progress' && typeof p.progress === 'number')
+          onStatus && onStatus('dl', Math.round(p.progress));
+      }
+    });
+  }
+  return transcriber;
+}
+async function getArrayBuffer(onStatus){
+  onStatus && onStatus('reading');
+  if (window.__localVideoFile) return await window.__localVideoFile.arrayBuffer();
+  const src = document.getElementById('video').src;
+  // The /proxy route only exists on the local PC server. When this page is
+  // published (e.g. GitHub Pages) there is no proxy, so fetch archive.org
+  // directly (AI-listen on web films may be CORS-limited; local files & .srt
+  // translation still work). On localhost we use the proxy to avoid CORS taint.
+  const onLocal = location.protocol === 'file:' || /^(localhost|127\.|0\.0\.0\.0|\[::1\])/.test(location.hostname);
+  const url = (onLocal && src.indexOf('archive.org') >= 0) ? ('/proxy?u=' + encodeURIComponent(src)) : src;
+  const r = await fetch(url);
+  return await r.arrayBuffer();
+}
+
+// Saca el "AudioSpecificConfig" (AAC) que necesita el decodificador
+function getAudioDesc(mp4, trackId){
+  try{
+    const trak = mp4.getTrackById(trackId);
+    for (const entry of trak.mdia.minf.stbl.stsd.entries){
+      const esds = entry.esds;
+      if (esds && esds.esd && esds.esd.descs && esds.esd.descs[0]){
+        const dcd = esds.esd.descs[0];
+        if (dcd.descs && dcd.descs[0] && dcd.descs[0].data) return dcd.descs[0].data;
+      }
+    }
+  }catch(e){}
+  return undefined;
+}
+
+// Extrae el audio de un .mp4 con WebCodecs (lo que decodeAudioData no puede)
+async function decodeMp4Audio(arrayBuffer, onStatus){
+  onStatus && onStatus('decoding');
+  if (!window.AudioDecoder) throw new Error('no WebCodecs');
+  const mp4 = MP4Box.createFile();
+  const pcmChunks = []; let total = 0, sampleRate = 16000, decoder = null;
+  let readyResolve, readyReject;
+  const ready = new Promise((res, rej) => { readyResolve = res; readyReject = rej; });
+  mp4.onError = e => readyReject(new Error('mp4 ' + e));
+  mp4.onReady = info => {
+    const at = info.audioTracks && info.audioTracks[0];
+    if (!at) { readyReject(new Error('no audio track')); return; }
+    sampleRate = at.audio.sample_rate;
+    try{
+      decoder = new AudioDecoder({
+        output: ad => {
+          const n = ad.numberOfFrames, ch = ad.numberOfChannels;
+          const mono = new Float32Array(n);
+          try{
+            const inter = new Float32Array(n * ch);
+            ad.copyTo(inter, { planeIndex: 0, format: 'f32' });
+            if (ch === 1) mono.set(inter.subarray(0, n));
+            else for (let i = 0; i < n; i++){ let s = 0; for (let c = 0; c < ch; c++) s += inter[i*ch+c]; mono[i] = s/ch; }
+          }catch(_){
+            const plane = new Float32Array(n);
+            for (let c = 0; c < ch; c++){ ad.copyTo(plane, { planeIndex: c, format: 'f32-planar' }); for (let i = 0; i < n; i++) mono[i] += plane[i]; }
+            for (let i = 0; i < n; i++) mono[i] /= ch;
+          }
+          pcmChunks.push(mono); total += n; ad.close();
+        },
+        error: e => readyReject(e)
+      });
+      decoder.configure({
+        codec: at.codec,
+        sampleRate: at.audio.sample_rate,
+        numberOfChannels: at.audio.channel_count,
+        description: getAudioDesc(mp4, at.id)
+      });
+    }catch(err){ readyReject(err); return; }
+    mp4.setExtractionOptions(at.id, null, { nbSamples: 100000 });
+    readyResolve(at.id);
+  };
+  mp4.onSamples = (id, user, samples) => {
+    for (const s of samples){
+      decoder.decode(new EncodedAudioChunk({
+        type: s.is_sync ? 'key' : 'delta',
+        timestamp: Math.round(s.cts * 1e6 / s.timescale),
+        duration: Math.round(s.duration * 1e6 / s.timescale),
+        data: s.data
+      }));
+    }
+  };
+  arrayBuffer.fileStart = 0;
+  mp4.appendBuffer(arrayBuffer);
+  await ready;
+  mp4.start();
+  mp4.flush();
+  await decoder.flush();
+  try { decoder.close(); } catch(e){}
+  if (!total) throw new Error('no audio decoded');
+  const all = new Float32Array(total); let o = 0;
+  for (const c of pcmChunks){ all.set(c, o); o += c.length; }
+  return { pcm: all, rate: sampleRate };
+}
+
+async function resampleTo16k(pcm, rate){
+  if (rate === 16000) return pcm;
+  const outLen = Math.max(1, Math.round(pcm.length * 16000 / rate));
+  const off = new OfflineAudioContext(1, outLen, 16000);
+  const buf = off.createBuffer(1, pcm.length, rate);
+  buf.copyToChannel(pcm, 0);
+  const s = off.createBufferSource(); s.buffer = buf; s.connect(off.destination); s.start();
+  const r = await off.startRendering();
+  return r.getChannelData(0);
+}
+
+async function audioFromSource(onStatus){
+  const ab = await getArrayBuffer(onStatus);
+  try{
+    const { pcm, rate } = await decodeMp4Audio(ab.slice(0), onStatus);
+    return await resampleTo16k(pcm, rate);
+  }catch(e){
+    // Reserva para .ogv/.webm o si WebCodecs no está
+    onStatus && onStatus('decoding');
+    const AC = window.AudioContext || window.webkitAudioContext;
+    const ac = new AC();
+    const decoded = await ac.decodeAudioData(ab.slice(0));
+    const off = new OfflineAudioContext(1, Math.max(1, Math.ceil(decoded.duration * 16000)), 16000);
+    const s = off.createBufferSource(); s.buffer = decoded; s.connect(off.destination); s.start();
+    const r = await off.startRendering(); try { ac.close(); } catch(_){}
+    return r.getChannelData(0);
+  }
+}
+window.aiTranscribe = async function(onStatus, onPartial){
+  const t = await getT(onStatus);
+  const audio = await audioFromSource(onStatus);
+  onStatus && onStatus('lp', 0);
+  // Procesar por trozos de 30s para que los subtítulos vayan apareciendo
+  const WIN = 30 * 16000;
+  const cues = [];
+  for (let off = 0; off < audio.length; off += WIN){
+    const slice = audio.subarray(off, Math.min(off + WIN, audio.length));
+    if (slice.length < 1600) break; // menos de 0.1s, nada que oír
+    // El trozo ya mide 30s = la ventana natural de Whisper, así que sin troceo extra (más rápido)
+    const out = await t(slice, { return_timestamps: true });
+    const base = off / 16000;
+    for (const c of ((out && out.chunks) || [])){
+      const s = (c.timestamp && c.timestamp[0] != null) ? c.timestamp[0] : 0;
+      const e = (c.timestamp && c.timestamp[1] != null) ? c.timestamp[1] : s + 3;
+      const txt = (c.text || '').trim();
+      if (txt) cues.push({ start: base + s, end: base + e, text: txt });
+    }
+    onPartial && onPartial(cues.slice());
+    onStatus && onStatus('lp', Math.round(Math.min(off + WIN, audio.length) / audio.length * 100));
+  }
+  return cues;
+};
+</script>
+</body>
+</html>

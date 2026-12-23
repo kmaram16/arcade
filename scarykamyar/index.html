@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Scary Kamyar — juego de terror en VR (Meta Quest)</title>
+  <meta name="description" content="Scary Kamyar: juego de terror en realidad virtual hecho por KMM. Un mono-monstruo gigante te persigue en la noche. Muévete con el joystick, salta y dale puñetazos moviendo los mandos. Para Meta Quest." />
+  <meta property="og:title" content="Scary Kamyar 🦍" />
+  <meta property="og:description" content="¡Terror en VR! Un mono-monstruo te persigue. Puñetazos, saltos y sustos. Para Meta Quest. Hecho por KMM." />
+  <meta property="og:url" content="https://kmaram16.github.io/arcade/scarykamyar/" />
+  <link rel="canonical" href="https://kmaram16.github.io/arcade/scarykamyar/" />
+  <style>
+    :root { --bg:#070506; --panel:#120c0d; --ink:#f1e9e9; --muted:#a39192; --accent:#dc2626; --line:#2a1a1c; }
+    * { box-sizing: border-box; }
+    body { margin:0; background: radial-gradient(1200px 600px at 70% -10%, #3a0d10 0%, var(--bg) 60%); color:var(--ink); font-family: system-ui,-apple-system,"Segoe UI",sans-serif; }
+    .wrap { max-width:1040px; margin:0 auto; padding:28px 16px 48px; }
+    a.back { color:var(--muted); text-decoration:none; font-size:14px; }
+    h1 { font-size:clamp(40px,9vw,76px); margin:18px 0 4px; letter-spacing:.02em; line-height:1; color:var(--accent); text-shadow:0 0 24px rgba(220,38,38,.45); font-family:Impact,"Arial Black",system-ui,sans-serif; }
+    .tag { color:var(--muted); font-size:18px; margin:0 0 22px; font-style:italic; }
+    .hero { position:relative; border-radius:16px; overflow:hidden; border:1px solid var(--line); box-shadow:0 30px 60px -30px #000, 0 0 40px -20px #7f1d1d; height:300px;
+      background: radial-gradient(600px 300px at 50% 120%, #2a0a0c 0%, #090506 70%); display:flex; align-items:center; justify-content:center; }
+    .hero .moon { position:absolute; top:26px; right:60px; width:70px; height:70px; border-radius:50%; background:radial-gradient(circle at 40% 40%, #cfd6ff, #8b93c9); box-shadow:0 0 50px 10px rgba(150,160,220,.5); }
+    .hero .baboon { font-size:150px; filter: drop-shadow(0 0 30px rgba(220,38,38,.6)); animation: loom 3.5s ease-in-out infinite; }
+    @keyframes loom { 0%,100%{ transform:scale(1) translateY(0);} 50%{ transform:scale(1.08) translateY(-6px);} }
+    .hero .eyes { position:absolute; top:112px; left:50%; transform:translateX(-50%); display:flex; gap:28px; }
+    .hero .eye { width:14px; height:14px; border-radius:50%; background:#ff2020; box-shadow:0 0 16px 4px #ff2020; animation: blink 4s infinite; }
+    @keyframes blink { 0%,92%,100%{ opacity:1;} 95%{ opacity:.1;} }
+    .hero .fog { position:absolute; inset:auto 0 0 0; height:90px; background:linear-gradient(to top, rgba(10,6,7,.95), transparent); }
+    .btns { display:flex; flex-wrap:wrap; gap:12px; margin:22px 0 8px; align-items:center; }
+    .btn { display:inline-flex; align-items:center; gap:10px; padding:16px 24px; border-radius:12px; font-weight:800; font-size:18px; text-decoration:none; }
+    .btn.soon { background:var(--accent); color:#fff; opacity:.9; }
+    .pill { background:#1d1214; border:1px solid #3d2427; color:var(--ink); border-radius:999px; padding:8px 14px; font-size:14px; font-weight:700; }
+    .small { color:var(--muted); font-size:13px; margin:6px 0 26px; line-height:1.5; }
+    .warn { background:#1a0b0d; border:1px solid #5b1a1f; border-radius:12px; padding:14px 16px; color:var(--ink); font-size:15px; margin:0 0 22px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:12px; margin:26px 0; }
+    .card { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:16px; }
+    .card b { display:block; font-size:17px; margin-bottom:4px; }
+    .card p { margin:0; color:var(--muted); font-size:14px; line-height:1.4; }
+    h2 { font-size:22px; margin:34px 0 10px; }
+    .keys { color:var(--muted); line-height:2; }
+    kbd { background:#1d1214; border:1px solid #3d2427; border-bottom-width:2px; border-radius:5px; padding:1px 7px; color:var(--ink); font-size:13px; }
+    .en { color:var(--muted); font-size:14px; border-top:1px solid var(--line); margin-top:34px; padding-top:18px; line-height:1.6; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <a class="back" href="../">← KMM Arcade</a>
+    <h1>SCARY KAMYAR</h1>
+    <p class="tag">Es de noche en el bosque... y algo grande viene por ti.</p>
+
+    <div class="hero">
+      <div class="moon"></div>
+      <div class="baboon">🦍</div>
+      <div class="eyes"><span class="eye"></span><span class="eye"></span></div>
+      <div class="fog"></div>
+    </div>
+
+    <div class="btns">
+      <span class="btn soon">🥽 Para Meta Quest</span>
+      <span class="pill">⏳ Descarga próximamente</span>
+    </div>
+    <p class="small">Juego de <b>realidad virtual</b> para gafas <b>Meta Quest</b> (2 / 3 / 3S / Pro). Hecho con Unity por KMM. La descarga para el visor llegará pronto — ¡vuelve a mirar aquí!</p>
+
+    <p class="warn">Te persigue un <b>mono-monstruo</b> gigante con ojos rojos que brillan en la niebla. No puedes escapar para siempre... así que <b>da la vuelta y pelea</b> con tus propios puños. 🦍👊</p>
+
+    <div class="grid">
+      <div class="card"><b>🕹️ Te mueves tú</b><p>Camina por el bosque oscuro con el joystick y gira para mirar a todos lados.</p></div>
+      <div class="card"><b>👊 Puñetazos de verdad</b><p>Mueve los mandos rápido hacia delante para golpear al monstruo. ¡Se tambalea y retrocede!</p></div>
+      <div class="card"><b>⬆️ Salta y doble salto</b><p>Pulsa A para saltar. En el aire, vuelve a pulsar A o empuja el mando hacia abajo para el <b>doble salto</b>.</p></div>
+      <div class="card"><b>🌙 Rondas de miedo</b><p>Cada ronda el baboon es más rápido y más fuerte. Consigue puntos y sobrevive lo máximo posible.</p></div>
+    </div>
+
+    <h2>Controles (Quest)</h2>
+    <p class="keys">
+      <kbd>Joystick izq.</kbd> moverte · <kbd>Joystick der.</kbd> girar ·
+      <kbd>Mover el mando</kbd> dar puñetazos ·
+      <kbd>A</kbd> saltar · <kbd>A otra vez</kbd> o <kbd>empujar abajo</kbd> doble salto
+    </p>
+
+    <p class="en">
+      <b>Scary Kamyar</b> — a VR horror game for <b>Meta Quest</b>, made with Unity by KMM. A giant baboon-monster
+      with glowing red eyes hunts you through a foggy forest at night. Move with the <b>left stick</b>, turn with the
+      <b>right stick</b>, <b>swing your controllers</b> to punch, press <b>A</b> to jump and <b>A again / thrust down</b> to double-jump.
+      Survive the rounds — they get faster and scarier. <b>Headset download coming soon.</b>
+    </p>
+  </div>
+  <script src="../promo.js" defer></script>
+</body>
+</html>

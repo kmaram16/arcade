@@ -352,10 +352,10 @@
         b.floor(); b.spawnAt(1); b.goalAt(18);
         b.trig(6, [{ t: "spikes", cells: [[8, 8], [9, 8]] }]);
         b.trig(11, [{ t: "spikes", cells: [[13, 8], [14, 8]] }]);
-        b.goalTrap = [
-          { t: "spikes", cells: [[15, 8], [16, 8], [17, 8], [18, 8]] },
-          { t: "moveDoor", tx: 3, feet: 9 }, { t: "shake" }
-        ];
+        // The joke of this room: the door RUNS AWAY to the far left JUST BEFORE you
+        // reach it (no deadly spikes under the door). Turn around and chase it back,
+        // hopping the two little spike pairs. Fully beatable in one run.
+        b.trig(15, [{ t: "moveDoor", tx: 3, feet: 9 }, { t: "shake" }]);
         L.push(b);
 
         // 7 — Five fast crushers
@@ -393,10 +393,7 @@
         b.trig(17, [{ t: "spikes", cells: [[19, 8], [20, 8]] }]);
         b.drop(23, 20);
         b.crush(25, 1, 8, 1.0, 0.2);
-        b.goalTrap = [
-          { t: "spikes", cells: [[26, 8], [27, 8], [28, 8]] },
-          { t: "moveDoor", tx: 21, feet: 9 }, { t: "shake" }
-        ];
+        // No trap on the final door itself: survive everything else and it's yours.
         L.push(b);
 
         return L;

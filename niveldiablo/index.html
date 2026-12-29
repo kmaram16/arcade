@@ -617,6 +617,14 @@
       });
       window.addEventListener("keyup", function (e) { keys[e.key] = false; });
 
+      // Keep keyboard focus on the game. When the arcade opens the game in a new
+      // tab, the tab may not hold focus until something inside it is clicked, so
+      // the arrow keys appear "dead". Grab focus on load and on any tap/click,
+      // and drop focus off menu buttons (e.g. a map door) once a level starts.
+      function grabFocus() { try { window.focus(); if (document.activeElement && document.activeElement !== document.body && document.activeElement.blur) document.activeElement.blur(); } catch (e) {} }
+      window.addEventListener("pointerdown", grabFocus);
+      window.addEventListener("load", grabFocus);
+
       // touch buttons
       function bindPad(id, prop) {
         var el = $(id);

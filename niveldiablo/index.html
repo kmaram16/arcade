@@ -303,7 +303,7 @@
         return out;
       }
 
-      // ---------- the 7 levels ----------
+      // ---------- the levels (20 rooms = 4 Levels of 5) ----------
       function buildLevels() {
         var L = [];
         var b, i;
@@ -394,6 +394,92 @@
         b.drop(23, 20);
         b.crush(25, 1, 8, 1.0, 0.2);
         // No trap on the final door itself: survive everything else and it's yours.
+        L.push(b);
+
+        // ===== LEVEL 3 (rooms 11–15) =====
+
+        // 11 — Pinchos y huecos: pop-up spikes, a trapdoor gap, more spikes
+        b = new B(24); b.name = { es: "Pinchos y huecos", en: "Spikes and gaps" };
+        b.floor(); b.rect(0, 0, 23, 0, "#"); b.spawnAt(1); b.goalAt(22);
+        b.trig(4, [{ t: "spikes", cells: [[6, 8], [7, 8]] }]);
+        b.trig(9, [{ t: "vanish", cells: cells(11, 12, [9, 10]) }, { t: "shake" }]);
+        b.trig(15, [{ t: "spikes", cells: [[17, 8], [18, 8]] }]);
+        L.push(b);
+
+        // 12 — Puente falso: a bridge of blocks over spikes; every OTHER block is fake
+        b = new B(24); b.name = { es: "Puente falso", en: "Fake bridge" };
+        b.floor(0, 4); b.floor(19, 23); b.spikesPit(5, 18); b.rect(0, 0, 23, 0, "#");
+        for (i = 6; i <= 18; i += 2) b.set(i, 8, "#");   // real stepping blocks
+        for (i = 7; i <= 17; i += 2) b.set(i, 8, "F");   // fakes (look solid, you fall)
+        b.spawnAt(1); b.goalAt(21);
+        L.push(b);
+
+        // 13 — Lluvia de pinchos: a run of ceiling droppers — keep moving!
+        b = new B(24); b.name = { es: "Lluvia de pinchos", en: "Spike rain" };
+        b.floor(); b.rect(0, 0, 23, 0, "#"); b.spawnAt(1); b.goalAt(22);
+        b.drop(6, 4); b.drop(9, 7); b.drop(12, 10); b.drop(15, 13); b.drop(18, 16);
+        L.push(b);
+
+        // 14 — Trampillas dobles: two trapdoors, then a crusher at the end
+        b = new B(24); b.name = { es: "Trampillas dobles", en: "Double trapdoors" };
+        b.floor(); b.rect(0, 0, 23, 0, "#"); b.spawnAt(1); b.goalAt(22);
+        b.trig(5, [{ t: "vanish", cells: cells(7, 8, [9, 10]) }, { t: "shake" }]);
+        b.trig(11, [{ t: "vanish", cells: cells(13, 14, [9, 10]) }, { t: "shake" }]);
+        b.crush(19, 1, 8, 1.1, 0.0);
+        L.push(b);
+
+        // 15 — El pasillo aplastante: crushers, then a spike-pit leap, then more crushers
+        b = new B(24); b.name = { es: "El pasillo aplastante", en: "The crushing hall" };
+        b.floor(0, 8); b.floor(11, 23); b.spikesPit(9, 10); b.rect(0, 0, 23, 0, "#");
+        b.spawnAt(1); b.goalAt(22);
+        b.crush(4, 1, 8, 1.0, 0.0); b.crush(6, 1, 8, 1.0, 0.5);
+        b.crush(15, 1, 8, 1.0, 0.3); b.crush(17, 1, 8, 1.0, 0.8);
+        L.push(b);
+
+        // ===== LEVEL 4 (rooms 16–20) =====
+
+        // 16 — Puente que cae: a long bridge of crumbling tiles over spikes
+        b = new B(26); b.name = { es: "Puente que cae", en: "The falling bridge" };
+        b.floor(0, 3); b.floor(21, 25); b.spikesPit(4, 20); b.rect(0, 0, 25, 0, "#");
+        for (i = 5; i <= 19; i += 2) b.set(i, 8, "=");   // crumbling stepping stones
+        b.spawnAt(1); b.goalAt(23);
+        L.push(b);
+
+        // 17 — Aplastadores veloces: a gauntlet of six staggered crushers
+        b = new B(22); b.name = { es: "Aplastadores veloces", en: "Fast crushers" };
+        b.floor(); b.rect(0, 0, 21, 0, "#"); b.spawnAt(1); b.goalAt(20);
+        b.crush(6, 1, 8, 1.1, 0.0); b.crush(8, 1, 8, 1.1, 0.35); b.crush(10, 1, 8, 1.1, 0.7);
+        b.crush(12, 1, 8, 1.1, 0.15); b.crush(14, 1, 8, 1.1, 0.5); b.crush(16, 1, 8, 1.1, 0.85);
+        L.push(b);
+
+        // 18 — Salto de fe: the floor vanishes in three places — leap each gap
+        b = new B(26); b.name = { es: "Salto de fe", en: "Leap of faith" };
+        b.floor(); b.rect(0, 0, 25, 0, "#"); b.spawnAt(1); b.goalAt(24);
+        b.trig(4, [{ t: "vanish", cells: cells(6, 7, [9, 10]) }, { t: "shake" }]);
+        b.trig(10, [{ t: "vanish", cells: cells(12, 13, [9, 10]) }, { t: "shake" }]);
+        b.trig(17, [{ t: "vanish", cells: cells(19, 20, [9, 10]) }, { t: "shake" }]);
+        L.push(b);
+
+        // 19 — Mezcla diabólica: a bit of everything, well spaced
+        b = new B(28); b.name = { es: "Mezcla diabólica", en: "Devil's mix" };
+        b.floor(); b.rect(0, 0, 27, 0, "#"); b.spawnAt(1); b.goalAt(26);
+        b.trig(3, [{ t: "spikes", cells: [[5, 8], [6, 8]] }]);
+        b.drop(10, 8);
+        b.trig(13, [{ t: "vanish", cells: cells(15, 16, [9, 10]) }, { t: "shake" }]);
+        b.crush(20, 1, 8, 1.0, 0.2);
+        b.trig(22, [{ t: "spikes", cells: [[24, 8]] }]);
+        L.push(b);
+
+        // 20 — El jefe final: the long one, every trick, spaced so it's beatable
+        b = new B(32); b.name = { es: "El jefe final", en: "The final boss" };
+        b.floor(); b.rect(0, 0, 31, 0, "#"); b.spawnAt(1); b.goalAt(30);
+        b.trig(3, [{ t: "spikes", cells: [[5, 8], [6, 8]] }]);
+        b.trig(7, [{ t: "vanish", cells: cells(9, 10, [9, 10]) }, { t: "shake" }]);
+        b.drop(13, 11);
+        b.trig(15, [{ t: "spikes", cells: [[17, 8], [18, 8]] }]);
+        b.crush(22, 1, 8, 0.95, 0.1);
+        b.drop(26, 24);
+        b.trig(27, [{ t: "spikes", cells: [[29, 8]] }]);
         L.push(b);
 
         return L;
@@ -1049,8 +1135,10 @@
         var pts = [];
         for (var i = 0; i < n; i++) {
           var t = n > 1 ? i / (n - 1) : 0.5;
-          var x = 9 + t * 82;
-          var y = 50 + Math.sin(i * 1.15) * 25;
+          var x = 7 + t * 86;
+          // stronger zig-zag so many doors stay separated vertically, not crowded
+          var amp = n > 12 ? 32 : 25;
+          var y = 50 + Math.sin(i * 0.9) * amp;
           pts.push([Math.round(x * 10) / 10, Math.round(y * 10) / 10]);
         }
         return pts;

@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<meta name="theme-color" content="#0b1026" />
+<title>KMM Kit</title>
+<style>
+  :root{
+    --bg:#0b1026; --bg2:#141a3a; --card:#1b2250; --card2:#232c66;
+    --txt:#eef2ff; --dim:#aab3e0; --acc:#7c8cff; --good:#36d399; --warn:#ffd166; --bad:#ff6b6b; --ring:#2b357a;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html,body{margin:0; padding:0; height:100%}
+  body{
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    background:radial-gradient(1200px 800px at 80% -10%, #243089 0%, transparent 60%),
+               radial-gradient(1000px 700px at -10% 110%, #3a1d6e 0%, transparent 55%),
+               linear-gradient(160deg,var(--bg),var(--bg2));
+    color:var(--txt); min-height:100%; overflow-x:hidden; -webkit-user-select:none; user-select:none;
+  }
+  .wrap{max-width:960px; margin:0 auto; padding:16px 14px 70px}
+  header{display:flex; align-items:center; gap:12px; margin-bottom:6px}
+  .logo{font-size:28px; font-weight:900; letter-spacing:-.5px;
+    background:linear-gradient(90deg,#7c8cff,#36d399,#ffd166); -webkit-background-clip:text; background-clip:text; color:transparent}
+  .logo small{font-size:12px; display:block; color:var(--dim); -webkit-text-fill-color:var(--dim); font-weight:600; letter-spacing:0}
+  .spacer{flex:1}
+  .langbtns{display:flex; gap:6px; background:#0006; padding:5px; border-radius:14px; border:1px solid var(--ring)}
+  .langbtns button{all:unset; cursor:pointer; padding:7px 11px; border-radius:10px; font-weight:800; font-size:14px; color:var(--dim)}
+  .langbtns button.on{background:var(--acc); color:#0b1026}
+  .search{width:100%; margin:12px 0 4px; font-size:16px; padding:12px 14px; border-radius:14px; border:1px solid var(--ring); background:#0b1026; color:var(--txt)}
+
+  .grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:12px; margin-top:12px}
+  .tile{position:relative; cursor:pointer; border:1px solid var(--ring); border-radius:20px; padding:16px 14px; min-height:118px;
+    display:flex; flex-direction:column; gap:6px; transition:transform .12s, box-shadow .12s, outline .1s; outline:3px solid transparent}
+  .tile:active{transform:scale(.96)}
+  .tile.focus{outline:3px solid #fff; box-shadow:0 0 0 6px #ffffff22}
+  .tile .ico{font-size:34px; line-height:1}
+  .tile h2{margin:0; font-size:17px}
+  .tile p{margin:0; color:#dfe4ff; opacity:.8; font-size:12px; line-height:1.25}
+  .t1{background:linear-gradient(160deg,#2a2f74,#4a3aa0)} .t2{background:linear-gradient(160deg,#143f5a,#1f7a6a)}
+  .t3{background:linear-gradient(160deg,#5a2a2a,#8a3d6e)} .t4{background:linear-gradient(160deg,#4a4418,#2f5a26)}
+  .t5{background:linear-gradient(160deg,#1a4a5a,#2a6a7a)} .t6{background:linear-gradient(160deg,#5a2a1a,#7a4a2a)}
+  .t7{background:linear-gradient(160deg,#2a2a5a,#3a4a7a)} .t8{background:linear-gradient(160deg,#4a1a5a,#6a2a8a)}
+  .t9{background:linear-gradient(160deg,#1a5a3a,#2a7a5a)} .t10{background:linear-gradient(160deg,#5a1a3a,#8a2a5a)}
+
+  .screen{display:none} .screen.on{display:block; animation:fade .22s}
+  @keyframes fade{from{opacity:0; transform:translateY(8px)}to{opacity:1; transform:none}}
+  .top{display:flex; align-items:center; gap:12px; margin-bottom:14px}
+  .back{all:unset; cursor:pointer; font-size:15px; font-weight:800; color:var(--txt); background:#0007; border:1px solid var(--ring); padding:10px 14px; border-radius:14px}
+  .back:active{transform:scale(.95)}
+  .title{font-size:22px; font-weight:900}
+
+  .panel{background:#0004; border:1px solid var(--ring); border-radius:18px; padding:16px; margin-bottom:12px}
+  .lbl{display:block; font-size:13px; color:var(--dim); margin:0 0 6px; font-weight:700}
+  .btn{all:unset; cursor:pointer; text-align:center; display:inline-block; background:var(--acc); color:#0b1026; font-weight:900; padding:13px 16px; border-radius:15px; font-size:16px; transition:transform .1s}
+  .btn:active{transform:scale(.96)}
+  .btn.big{display:block; width:100%; font-size:18px; padding:15px}
+  .btn.ghost{background:#0006; color:var(--txt); border:1px solid var(--ring)}
+  .btn.good{background:var(--good)} .btn.warn{background:var(--warn)} .btn.bad{background:var(--bad); color:#fff}
+  .row{display:flex; gap:10px; flex-wrap:wrap} .row>*{flex:1}
+  select,input[type=text],input[type=number],input[type=date],textarea{
+    width:100%; font-size:16px; padding:12px 14px; border-radius:14px; border:1px solid var(--ring); background:#0b1026; color:var(--txt); font-family:inherit}
+  textarea{min-height:110px; resize:vertical; line-height:1.4}
+  .chips{display:flex; gap:8px; flex-wrap:wrap}
+  .chip{cursor:pointer; padding:10px 13px; border-radius:999px; border:1px solid var(--ring); background:#0006; font-weight:800; font-size:15px}
+  .chip.on{background:var(--acc); color:#0b1026}
+  .display{font-size:52px; font-weight:900; text-align:center; letter-spacing:1px}
+  .sub{text-align:center; color:var(--dim); font-size:15px}
+  .hint{font-size:13px; color:var(--dim); margin-top:10px; line-height:1.4}
+  .foot{text-align:center; color:#6b74a8; font-size:12px; margin-top:24px}
+
+  /* shared tool bits */
+  .words{display:flex; gap:8px; flex-wrap:wrap; justify-content:center; font-size:24px; font-weight:800; margin:12px 0}
+  .words span{padding:4px 8px; border-radius:10px; background:#0006}
+  .words span.ok{background:#36d39933; color:var(--good)} .words span.no{background:#ff6b6b33; color:var(--bad)}
+  svg.clock{width:220px; height:220px; max-width:70vw}
+  .clock .bg{fill:none; stroke:#ffffff18; stroke-width:16}
+  .clock .fg{fill:none; stroke-width:16; stroke-linecap:round; transform:rotate(-90deg); transform-origin:center; transition:stroke-dashoffset .95s linear, stroke .5s}
+  .center{display:flex; justify-content:center}
+  .meter{height:22px; border-radius:999px; background:#0007; overflow:hidden; border:1px solid var(--ring)}
+  .meter>div{height:100%; width:0%; background:linear-gradient(90deg,var(--good),var(--warn),var(--bad)); transition:width .05s}
+  .ovl{position:fixed; inset:0; display:none; align-items:center; justify-content:center; flex-direction:column; z-index:60; text-align:center}
+  .ovl.on{display:flex} .ovl .big{font-size:20vw} .ovl .tx{font-size:8vw; font-weight:900}
+  .breath{width:170px; height:170px; border-radius:50%; margin:10px auto; background:radial-gradient(circle at 40% 35%,#8fa2ff,#4a5ad8); transition:transform 4s ease-in-out; box-shadow:0 0 50px #7c8cff88}
+  .bubblebox{position:relative; width:230px; height:230px; max-width:72vw; border-radius:50%; border:3px solid var(--ring); margin:10px auto; background:#0005; overflow:hidden}
+  .bubblebox .cross{position:absolute; inset:0} .bubblebox .cross:before,.bubblebox .cross:after{content:""; position:absolute; background:#ffffff22}
+  .bubblebox .cross:before{left:50%; top:0; width:2px; height:100%} .bubblebox .cross:after{top:50%; left:0; height:2px; width:100%}
+  .bubble{position:absolute; width:46px; height:46px; border-radius:50%; background:radial-gradient(circle at 40% 35%,#9effcf,#2fbf7f); left:50%; top:50%; transform:translate(-50%,-50%); transition:all .08s; box-shadow:0 0 20px #36d39988}
+  .kb{display:grid; grid-template-columns:repeat(4,1fr); gap:8px}
+  .kb .btn{padding:16px; font-size:20px}
+  .piano{display:flex; gap:6px; justify-content:center; flex-wrap:wrap}
+  .key{cursor:pointer; width:46px; height:120px; border-radius:0 0 10px 10px; background:linear-gradient(#fff,#e7ecff); color:#333; display:flex; align-items:flex-end; justify-content:center; font-weight:800; padding-bottom:8px; border:1px solid #9aa}
+  .key:active{background:#c9d4ff}
+  canvas.draw{width:100%; height:340px; background:#fff; border-radius:14px; touch-action:none; display:block}
+  video.cam{width:100%; border-radius:14px; background:#000; transform-origin:center}
+  .compassbox{position:relative; width:240px; height:240px; max-width:74vw; margin:10px auto}
+  .needle{position:absolute; inset:0; transition:transform .1s}
+  .list .it{display:flex; gap:10px; align-items:center; background:#0005; border:1px solid var(--ring); border-radius:14px; padding:11px; margin-bottom:9px}
+  .list .it .tx{flex:1; font-size:16px} .list .it.done .tx{text-decoration:line-through; opacity:.5}
+  .list .it .x{all:unset; cursor:pointer; font-size:19px; opacity:.7; padding:6px}
+  .list .it input[type=checkbox]{width:24px; height:24px}
+  .wheelwrap{position:relative; width:260px; height:260px; max-width:78vw; margin:6px auto}
+  .wheelwrap .ptr{position:absolute; top:-6px; left:50%; transform:translateX(-50%); font-size:26px; z-index:2}
+  .moodrow{display:flex; gap:10px; justify-content:center; font-size:34px; margin:10px 0}
+  .moodrow span{cursor:pointer; opacity:.5; transition:transform .1s} .moodrow span.on{opacity:1; transform:scale(1.25)}
+  .hist{display:flex; gap:4px; flex-wrap:wrap; font-size:22px; justify-content:center}
+  .found{background:#36d39922; border:1px solid var(--good); border-radius:14px; padding:14px; text-align:center; font-size:18px; font-weight:800; margin-top:10px; display:none}
+  .found.on{display:block}
+  .item{display:flex; gap:12px; align-items:center; background:#0005; border:1px solid var(--ring); border-radius:14px; padding:11px; margin-bottom:9px}
+  .item img{width:56px; height:56px; border-radius:10px; object-fit:cover; background:#000}
+  .item .ph{width:56px; height:56px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:28px; background:#0007}
+  .item .info{flex:1; min-width:0} .item .nm{font-weight:800; font-size:16px} .item .pl{color:var(--dim); font-size:13px}
+  .item .del{all:unset; cursor:pointer; font-size:19px; padding:7px; opacity:.7}
+  .empty{text-align:center; color:var(--dim); padding:16px}
+  .garden{font-size:28px; line-height:1.5; letter-spacing:3px; word-break:break-word; min-height:36px}
+  .big2{font-size:72px; text-align:center; line-height:1.1}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">KMM Kit<small id="tagline"></small></div>
+    <div class="spacer"></div>
+    <div class="langbtns" id="langbtns">
+      <button data-lang="es" class="on">ES</button>
+      <button data-lang="en">EN</button>
+      <button data-lang="de">DE</button>
+    </div>
+  </header>
+
+  <section id="hub" class="screen on">
+    <input class="search" id="search" />
+    <div class="grid" id="hubgrid"></div>
+    <div class="hint" id="padhint"></div>
+    <div class="foot">KMM Kit · 30 · by Kamyar</div>
+  </section>
+
+  <section id="tool" class="screen">
+    <div class="top">
+      <button class="back" id="backBtn">← <span id="backTxt"></span></button>
+      <div class="title" id="toolTitle"></div>
+    </div>
+    <div id="host"></div>
+  </section>
+</div>
+
+<script>
+/* ========= helpers ========= */
+function h(tag, attrs){
+  const e=document.createElement(tag);
+  attrs=attrs||{};
+  for(const k in attrs){
+    const v=attrs[k];
+    if(k==='class')e.className=v; else if(k==='html')e.innerHTML=v; else if(k==='text')e.textContent=v;
+    else if(k==='style')e.setAttribute('style',v); else if(k.slice(0,2)==='on')e.addEventListener(k.slice(2),v);
+    else if(v!==false&&v!=null)e.setAttribute(k,v);
+  }
+  for(let i=2;i<arguments.length;i++){ let kids=arguments[i]; if(!Array.isArray(kids))kids=[kids];
+    kids.forEach(c=>{ if(c==null||c===false)return; e.append(c.nodeType?c:document.createTextNode(c)); }); }
+  return e;
+}
+let LANG = localStorage.getItem('kmmkit_lang') || 'es';
+function L(es,en,de){ return LANG==='es'?es:LANG==='en'?en:de; }
+function norm(s){ return (s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\p{L}\p{N}\s]/gu,' ').replace(/\s+/g,' ').trim(); }
+function ls(k,d){ try{ const v=localStorage.getItem('kmmkit_'+k); return v==null?d:JSON.parse(v); }catch(e){ return d; } }
+function save(k,v){ localStorage.setItem('kmmkit_'+k, JSON.stringify(v)); }
+function today(){ return new Date().toISOString().slice(0,10); }
+
+let AC=null; function ac(){ AC=AC||new (window.AudioContext||window.webkitAudioContext)(); if(AC.state==='suspended')AC.resume(); return AC; }
+function beep(freq,dur,type){ try{ const c=ac(),o=c.createOscillator(),g=c.createGain(); o.type=type||'sine'; o.frequency.value=freq; o.connect(g); g.connect(c.destination);
+  g.gain.setValueAtTime(.3,c.currentTime); g.gain.exponentialRampToValueAtTime(.001,c.currentTime+dur); o.start(); o.stop(c.currentTime+dur); }catch(e){} }
+function speak(text,code){ try{ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(text); u.lang=code; u.rate=.9;
+  const vs=speechSynthesis.getVoices().filter(v=>v.lang&&v.lang.slice(0,2)===code.slice(0,2)); if(vs[0])u.voice=vs[0]; speechSynthesis.speak(u); }catch(e){} }
+function vibe(p){ if(navigator.vibrate) navigator.vibrate(p); }
+
+/* ========= tool list ========= */
+const TOOLS = [
+  {id:'talk', ico:'🗣️', es:['Talk Coach','Aprende a hablar idiomas y mira tu nota.'], en:['Talk Coach','Learn to speak languages and see your score.'], de:['Talk Coach','Lerne Sprachen und sieh deine Note.']},
+  {id:'clock', ico:'⏳', es:['Reloj Mágico','Mira el tiempo irse y crece tu jardín.'], en:['Magic Clock','Watch time go and grow your garden.'], de:['Zauberuhr','Sieh die Zeit vergehen, dein Garten wächst.']},
+  {id:'sound', ico:'👁️', es:['Sound Eyes','El móvil escucha y avisa con un flash.'], en:['Sound Eyes','Phone listens and flashes to warn you.'], de:['Sound Eyes','Handy hört und warnt mit einem Blitz.']},
+  {id:'lost', ico:'🔍', es:['Lost & Found','Guarda dónde dejas tus cosas.'], en:['Lost & Found','Save where you leave your things.'], de:['Lost & Found','Speichere, wo du Sachen hinlegst.']},
+  {id:'calm', ico:'🧘', es:['Calma','Respira con la bola para calmarte.'], en:['Calm','Breathe with the ball to calm down.'], de:['Ruhe','Atme mit dem Ball, um ruhig zu werden.']},
+  {id:'flash', ico:'🔦', es:['Linterna / SOS','Luz y señal de ayuda.'], en:['Flashlight / SOS','Light and a help signal.'], de:['Lampe / SOS','Licht und Hilfesignal.']},
+  {id:'level', ico:'📐', es:['Nivel','¿Está recto? Nivel de burbuja.'], en:['Level','Is it straight? A bubble level.'], de:['Wasserwaage','Ist es gerade? Wasserwaage.']},
+  {id:'compass', ico:'🧭', es:['Brújula','¿Dónde está el norte?'], en:['Compass','Where is north?'], de:['Kompass','Wo ist Norden?']},
+  {id:'decide', ico:'🎲', es:['Decide','Moneda, dado o sí/no.'], en:['Decide','Coin, dice or yes/no.'], de:['Entscheide','Münze, Würfel oder Ja/Nein.']},
+  {id:'teams', ico:'🤝', es:['Equipos','Haz equipos justos.'], en:['Teams','Make fair teams.'], de:['Teams','Mache faire Teams.']},
+  {id:'wheel', ico:'🎡', es:['Ruleta','Gira y elige un nombre.'], en:['Wheel','Spin and pick a name.'], de:['Glücksrad','Dreh und wähle einen Namen.']},
+  {id:'mag', ico:'🔎', es:['Lupa','La cámara hace zoom.'], en:['Magnifier','The camera zooms in.'], de:['Lupe','Die Kamera zoomt.']},
+  {id:'stop', ico:'⏱️', es:['Cronómetro','Mide el tiempo con vueltas.'], en:['Stopwatch','Time things with laps.'], de:['Stoppuhr','Zeit messen mit Runden.']},
+  {id:'tally', ico:'🔢', es:['Contador','Cuenta cosas tocando.'], en:['Counter','Count things by tapping.'], de:['Zähler','Zähle Dinge mit Tippen.']},
+  {id:'calc', ico:'🧮', es:['Calculadora','Suma, resta, multiplica.'], en:['Calculator','Add, subtract, multiply.'], de:['Rechner','Plus, minus, mal.']},
+  {id:'convert', ico:'📏', es:['Conversor','Metros, kilos, grados...'], en:['Converter','Meters, kilos, degrees...'], de:['Umrechner','Meter, Kilo, Grad...']},
+  {id:'notes', ico:'📝', es:['Notas','Escribe y se guarda solo.'], en:['Notes','Write and it saves itself.'], de:['Notizen','Schreiben, speichert von selbst.']},
+  {id:'todo', ico:'✅', es:['Tareas','Tu lista de cosas por hacer.'], en:['To-Do','Your list of things to do.'], de:['Aufgaben','Deine To-Do-Liste.']},
+  {id:'shop', ico:'🛒', es:['Compra','Lista de la compra.'], en:['Shopping','Shopping list.'], de:['Einkauf','Einkaufsliste.']},
+  {id:'metro', ico:'🎵', es:['Metrónomo','Marca el ritmo para la música.'], en:['Metronome','Keep the beat for music.'], de:['Metronom','Halte den Takt für Musik.']},
+  {id:'draw', ico:'🎨', es:['Dibujar','Pinta y guarda tu dibujo.'], en:['Draw','Paint and save your drawing.'], de:['Malen','Male und speichere dein Bild.']},
+  {id:'piano', ico:'🎹', es:['Piano','Toca notas musicales.'], en:['Piano','Play musical notes.'], de:['Klavier','Spiele Noten.']},
+  {id:'spell', ico:'🔤', es:['Deletreo','Escribe y escucha la palabra.'], en:['Spelling','Type and hear the word.'], de:['Buchstaben','Tippe und höre das Wort.']},
+  {id:'tables', ico:'✖️', es:['Tablas','Practica las multiplicaciones.'], en:['Times Tables','Practice multiplication.'], de:['Einmaleins','Übe das Malrechnen.']},
+  {id:'mood', ico:'😊', es:['Ánimo','¿Cómo te sientes hoy?'], en:['Mood','How do you feel today?'], de:['Stimmung','Wie fühlst du dich heute?']},
+  {id:'journal', ico:'📔', es:['Diario','3 cosas buenas de hoy.'], en:['Journal','3 good things today.'], de:['Tagebuch','3 gute Dinge heute.']},
+  {id:'habits', ico:'💧', es:['Hábitos','Marca tus hábitos del día.'], en:['Habits','Check your daily habits.'], de:['Gewohnheiten','Hake Gewohnheiten ab.']},
+  {id:'count', ico:'🎂', es:['Cuenta atrás','Días para tu día especial.'], en:['Countdown','Days to your special day.'], de:['Countdown','Tage bis zum Tag.']},
+  {id:'noise', ico:'😴', es:['Ruido blanco','Sonidos para dormir o concentrar.'], en:['White Noise','Sounds to sleep or focus.'], de:['Rauschen','Töne zum Schlafen oder Fokus.']},
+  {id:'code', ico:'🕵️', es:['Código secreto','Escribe mensajes en clave.'], en:['Secret Code','Write secret messages.'], de:['Geheimcode','Schreibe Geheimnachrichten.']},
+];
+
+/* ========= hub ========= */
+function metaName(tl){ return (tl[LANG]||tl.en)[0]; }
+function metaDesc(tl){ return (tl[LANG]||tl.en)[1]; }
+function renderHub(){
+  const q = norm(document.getElementById('search').value);
+  const g = document.getElementById('hubgrid'); g.innerHTML='';
+  TOOLS.forEach((tl,i)=>{
+    if(q && !norm(metaName(tl)+' '+metaDesc(tl)).includes(q)) return;
+    const tile = h('div',{class:'tile t'+((i%10)+1), tabindex:'0', onclick:()=>openTool(tl.id)},
+      h('div',{class:'ico'},tl.ico), h('h2',null,metaName(tl)), h('p',null,metaDesc(tl)));
+    g.appendChild(tile);
+  });
+  focusIndex=0; updateFocus();
+}
+document.getElementById('search').addEventListener('input', renderHub);
+
+/* ========= screen switching ========= */
+let TEARDOWN=[]; function onClose(fn){ TEARDOWN.push(fn); }
+function runTeardown(){ TEARDOWN.forEach(f=>{try{f()}catch(e){}}); TEARDOWN=[]; }
+function openTool(id){
+  runTeardown();
+  const tl = TOOLS.find(t=>t.id===id); if(!tl) return;
+  activeTool = id;
+  document.getElementById('toolTitle').textContent = tl.ico+' '+metaName(tl);
+  const host = document.getElementById('host'); host.innerHTML='';
+  document.getElementById('hub').classList.remove('on');
+  document.getElementById('tool').classList.add('on');
+  window.scrollTo(0,0);
+  IMPL[id](host);
+}
+function closeTool(){
+  runTeardown(); activeTool=null;
+  document.getElementById('tool').classList.remove('on');
+  document.getElementById('hub').classList.add('on');
+  window.scrollTo(0,0); focusIndex=0; updateFocus();
+}
+let activeTool=null;
+document.getElementById('backBtn').onclick = closeTool;
+
+/* ========= language ========= */
+function applyLang(){
+  document.documentElement.lang=LANG;
+  document.getElementById('tagline').textContent = L('30 ayudas útiles en una','30 useful helpers in one','30 nützliche Helfer in einem');
+  document.getElementById('backTxt').textContent = L('Volver','Back','Zurück');
+  document.getElementById('search').placeholder = L('🔎 Buscar una ayuda...','🔎 Search a helper...','🔎 Helfer suchen...');
+  document.getElementById('padhint').textContent = L('🎮 Mando: muévete con las flechas, A para abrir, B para volver.','🎮 Gamepad: move with arrows, A to open, B to go back.','🎮 Gamepad: Pfeile bewegen, A öffnen, B zurück.');
+  document.querySelectorAll('#langbtns button').forEach(b=> b.classList.toggle('on', b.dataset.lang===LANG));
+  renderHub();
+  if(activeTool) openTool(activeTool); // re-render current tool in new language
+}
+document.getElementById('langbtns').addEventListener('click', e=>{
+  const b=e.target.closest('button'); if(!b)return; LANG=b.dataset.lang; localStorage.setItem('kmmkit_lang',LANG); applyLang();
+});
+
+/* ========= small UI builders ========= */
+function panel(){ const p=h('div',{class:'panel'}); for(let i=0;i<arguments.length;i++){ let k=arguments[i]; if(!Array.isArray(k))k=[k]; k.forEach(c=>c&&p.append(c)); } return p; }
+function lbl(t){ return h('div',{class:'lbl'},t); }
+
+/* ========= IMPLEMENTATIONS ========= */
+const IMPL = {};
+
+/* --- 1 Talk Coach --- */
+const PHRASES = {
+  en:{name:'English 🇬🇧',code:'en-US',list:[['Hello, how are you?','je-lóu, jáu ar yu'],['My name is Kamyar','mai néim is'],['Where is the bathroom?','uér is de báz-rum'],['I would like some water','ai wud laik sam uóter'],['Thank you very much','zénk yu véri mach'],['See you tomorrow','si yu tu-mórou'],['I don\'t understand','ai dont ander-stánd'],['That is very cool','dat is véri cul']]},
+  es:{name:'Español 🇪🇸',code:'es-ES',list:[['Hola, ¿cómo estás?','OH-la KOH-mo es-TAS'],['Me llamo Kamyar','me YAH-mo'],['¿Dónde está el baño?','DON-de es-TA el BAH-nyo'],['Quiero un vaso de agua','ki-EH-ro un BAH-so'],['Muchas gracias','MOO-chas GRA-si-as'],['Hasta mañana','AS-ta ma-NYA-na'],['No entiendo','no en-ti-EN-do'],['Eso es muy chulo','EH-so es mui CHOO-lo']]},
+  de:{name:'Deutsch 🇩🇪',code:'de-DE',list:[['Hallo, wie geht es dir?','HA-lo vi guét es dir'],['Ich heiße Kamyar','ij JAI-se'],['Wo ist die Toilette?','vo ist di toy-LE-te'],['Ich möchte Wasser','ij MÖJ-te VA-ser'],['Vielen Dank','FI-len dank'],['Bis morgen','bis MOR-guen'],['Ich verstehe nicht','ij fer-SHTÉ-e nijt'],['Das ist sehr cool','das ist zer cul']]},
+};
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+IMPL.talk = (host)=>{
+  let pl = localStorage.getItem('kmmkit_plang')||'en', idx=0, streak=ls('streak',0), recog=null;
+  const chips = h('div',{class:'chips'});
+  const phraseEl=h('div',{class:'display',style:'font-size:28px'}); const help=h('div',{class:'sub'});
+  const words=h('div',{class:'words'}); const heard=h('div',{class:'sub',style:'min-height:22px'});
+  const score=h('div',{class:'display',style:'display:none'}); const strk=h('div',{style:'text-align:center;font-weight:800;margin-top:6px'});
+  const warn=h('div',{class:'hint'});
+  function renderChips(){ chips.innerHTML=''; Object.keys(PHRASES).forEach(c=>{ chips.append(h('div',{class:'chip'+(c===pl?' on':''),onclick:()=>{pl=c;localStorage.setItem('kmmkit_plang',c);idx=0;renderChips();load();}},PHRASES[c].name)); }); }
+  function setWords(ws,oks){ words.innerHTML=''; ws.forEach((w,i)=>words.append(h('span',{class:oks?(oks[i]?'ok':'no'):''},w))); }
+  function load(){ const p=PHRASES[pl].list[idx]; phraseEl.textContent=p[0]; help.textContent='🔉 '+p[1]; setWords(p[0].split(/\s+/),null); heard.textContent=L('Toca 🎤 y repite la frase.','Tap 🎤 and repeat the phrase.','Tippe 🎤 und wiederhole den Satz.'); score.style.display='none'; strk.textContent=streak>0?'🔥 '+streak:''; warn.textContent=''; }
+  function rec(){ if(!SR){ warn.textContent=L('Tu navegador no deja usar el micrófono. Prueba Chrome.','Your browser can\'t use the mic. Try Chrome.','Dein Browser kann das Mikrofon nicht. Versuch Chrome.'); return; }
+    try{recog&&recog.abort();}catch(e){} recog=new SR(); recog.lang=PHRASES[pl].code; recog.maxAlternatives=3; heard.textContent='🎤 ...';
+    recog.onresult=ev=>{ let said=''; for(let i=0;i<ev.results.length;i++)said+=' '+ev.results[i][0].transcript; grade(PHRASES[pl].list[idx][0],said); };
+    recog.onerror=()=>{ heard.textContent=L('No te oí, prueba otra vez.','Didn\'t hear you, try again.','Nicht gehört, nochmal.'); };
+    recog.start(); onClose(()=>{try{recog.abort()}catch(e){}});
+  }
+  function grade(target,said){ const tw=norm(target).split(' ').filter(Boolean); const sw=new Set(norm(said).split(' ').filter(Boolean));
+    const oks=tw.map(w=>sw.has(w)); setWords(target.split(/\s+/),oks); const n=oks.filter(Boolean).length; const sc=Math.round(100*n/Math.max(1,tw.length));
+    score.style.display='block'; score.textContent=sc+'%'; score.style.color=sc>=85?'var(--good)':sc>=50?'var(--warn)':'var(--bad)'; heard.textContent='“'+said.trim()+'”';
+    if(sc>=85){streak++; beep(880,.12); setTimeout(()=>beep(1175,.14),120);} else if(sc<50){streak=0;} save('streak',streak); strk.textContent=streak>0?'🔥 '+streak:''; }
+  renderChips(); load();
+  host.append(panel(lbl(L('Idioma que quiero practicar:','Language I want to practice:','Sprache zum Üben:')),chips),
+    panel(phraseEl,help,
+      h('div',{class:'row'}, h('button',{class:'btn ghost',onclick:()=>speak(PHRASES[pl].list[idx][0],PHRASES[pl].code)},'🔊 '+L('Escuchar','Listen','Hören')), h('button',{class:'btn',onclick:rec},'🎤 '+L('Hablar','Speak','Sprechen'))),
+      words,heard,score,strk,
+      h('div',{class:'row',style:'margin-top:12px'}, h('button',{class:'btn ghost',onclick:()=>{idx=(idx-1+PHRASES[pl].list.length)%PHRASES[pl].list.length;load();}},'⬅ '+L('Otra','Another','Andere')), h('button',{class:'btn good',onclick:()=>{idx=(idx+1)%PHRASES[pl].list.length;load();}},L('Siguiente','Next','Weiter')+' ➡')),
+      warn));
+};
+
+/* --- 2 Magic Clock --- */
+const PLANTS=['🌱','🌿','🌸','🌻','🌷','🌵','🍀','🌴','🌼','🏵️'];
+IMPL.clock = (host)=>{
+  let mins=5, timer=null, left=0, total=0, paused=false;
+  const R=94, LEN=2*Math.PI*R;
+  const arc=h('circle',{class:'fg',cx:110,cy:110,r:R,style:'stroke-dasharray:'+LEN}); 
+  const svg=h('div',{class:'center'}); svg.innerHTML='<svg class="clock" viewBox="0 0 220 220"><circle class="bg" cx="110" cy="110" r="94"></circle></svg>'; svg.querySelector('svg').appendChild(arc);
+  const timeEl=h('div',{class:'display'},'05:00'); const taskEl=h('div',{class:'sub'});
+  const task=h('input',{type:'text',placeholder:L('Deberes de mates','Math homework','Mathe-Hausaufgaben')});
+  const custom=h('input',{type:'number',min:1,max:120,style:'margin-top:10px',placeholder:L('o escribe minutos','or type minutes','oder Minuten')});
+  const chips=h('div',{class:'chips'}); [5,10,15,25].forEach(m=>chips.append(h('div',{class:'chip'+(m===5?' on':''),onclick:e=>{mins=m;custom.value='';[...chips.children].forEach(c=>c.classList.remove('on'));e.target.classList.add('on');}},m+'')));
+  custom.addEventListener('input',()=>{const v=parseInt(custom.value,10); if(v>0){mins=Math.min(120,v);[...chips.children].forEach(c=>c.classList.remove('on'));}});
+  const garden=h('div',{class:'garden'}); const gc=h('span',{class:'sub'});
+  function renderG(){ const g=ls('garden',0); garden.textContent=[...Array(g)].map((_,i)=>PLANTS[i%10]).join('')||'·'; gc.textContent='('+g+' '+L('plantas','plants','Pflanzen')+')'; }
+  function color(f){ return f>.5?'var(--good)':f>.2?'var(--warn)':'var(--bad)'; }
+  function draw(){ const f=left/total; arc.style.strokeDashoffset=LEN*(1-f); arc.style.stroke=color(f); const m=Math.floor(left/60),s=left%60; timeEl.textContent=(m<10?'0':'')+m+':'+(s<10?'0':'')+s; }
+  const runP=panel(taskEl,svg,timeEl); const setP=panel(lbl(L('¿Qué tarea vas a hacer?','What task?','Welche Aufgabe?')),task,h('div',{style:'height:12px'}),lbl(L('¿Cuántos minutos?','How many minutes?','Wie viele Minuten?')),chips,custom);
+  const startBtn=h('button',{class:'btn big good',style:'margin-top:14px',onclick:start},'▶ '+L('Empezar','Start','Start')); setP.append(startBtn);
+  const pauseBtn=h('button',{class:'btn warn'},'⏸ '+L('Pausa','Pause','Pause'));
+  pauseBtn.onclick=()=>{paused=!paused; pauseBtn.textContent=(paused?'▶ '+L('Seguir','Resume','Weiter'):'⏸ '+L('Pausa','Pause','Pause'));};
+  runP.append(h('div',{class:'row',style:'margin-top:14px'},pauseBtn,h('button',{class:'btn bad',onclick:stop},'⏹ '+L('Parar','Stop','Stopp')))); runP.style.display='none';
+  function start(){ total=mins*60; left=total; paused=false; taskEl.textContent=task.value.trim()||'⏳'; setP.style.display='none'; runP.style.display='block'; draw(); clearInterval(timer);
+    timer=setInterval(()=>{ if(paused)return; left--; draw(); if(left===10)beep(660,.1); if(left<=0)done(); },1000); onClose(()=>clearInterval(timer)); }
+  function stop(){ clearInterval(timer); runP.style.display='none'; setP.style.display='block'; }
+  function done(){ clearInterval(timer); beep(880,.15);setTimeout(()=>beep(1175,.15),160);setTimeout(()=>beep(1568,.2),320); save('garden',ls('garden',0)+1); renderG(); taskEl.textContent=L('¡Lo lograste! 🎉','You did it! 🎉','Geschafft! 🎉'); vibe([120,60,120,60,200]); setTimeout(stop,2500); }
+  renderG();
+  host.append(setP,runP,panel(lbl('🌿 '+L('Tu jardín','Your garden','Dein Garten')+' '),gc,garden,h('div',{class:'hint'},L('Cada tarea terminada a tiempo = una planta.','Each task finished in time = a plant.','Jede rechtzeitige Aufgabe = eine Pflanze.'))));
+};
+
+/* --- 3 Sound Eyes --- */
+IMPL.sound = (host)=>{
+  let ctx=null,an=null,stream=null,raf=null,thr=0.4,last=0;
+  const bar=h('div'); const dot=h('span',{class:'dot',style:'width:14px;height:14px;border-radius:50%;background:#555;display:inline-block'});
+  const status=h('span',null,L('Apagado','Off','Aus'));
+  const toggle=h('button',{class:'btn big good',style:'margin-top:14px'},'▶ '+L('Empezar a escuchar','Start listening','Zuhören starten'));
+  const ovl=h('div',{class:'ovl',onclick:()=>ovl.classList.remove('on')}, h('div',{class:'big'},'🔔'), h('div',{class:'tx'},L('¡RUIDO!','SOUND!','GERÄUSCH!'))); document.body.appendChild(ovl);
+  const sens=h('div',{class:'chips'}); [[0.22,L('Alta','High','Hoch')],[0.4,L('Media','Medium','Mittel')],[0.6,L('Baja','Low','Niedrig')]].forEach(([s,n],i)=>sens.append(h('div',{class:'chip'+(i===1?' on':''),onclick:e=>{thr=s;[...sens.children].forEach(c=>c.classList.remove('on'));e.target.classList.add('on');}},n)));
+  function stop(){ if(raf)cancelAnimationFrame(raf),raf=null; if(stream)stream.getTracks().forEach(t=>t.stop()),stream=null; if(ctx){try{ctx.close()}catch(e){}ctx=null;} an=null; dot.style.background='#555'; status.textContent=L('Apagado','Off','Aus'); toggle.textContent='▶ '+L('Empezar a escuchar','Start listening','Zuhören starten'); toggle.className='btn big good'; bar.style.width='0%'; }
+  async function go(){ if(ctx){stop();return;} try{ stream=await navigator.mediaDevices.getUserMedia({audio:true}); ctx=new(window.AudioContext||window.webkitAudioContext)(); const src=ctx.createMediaStreamSource(stream); an=ctx.createAnalyser(); an.fftSize=512; src.connect(an); dot.style.background='var(--bad)'; status.textContent=L('Escuchando...','Listening...','Hört zu...'); toggle.textContent='⏹ '+L('Parar','Stop','Stopp'); toggle.className='btn big bad';
+    const buf=new Uint8Array(an.fftSize); const tick=()=>{ an.getByteTimeDomainData(buf); let sum=0; for(let i=0;i<buf.length;i++){const v=(buf[i]-128)/128;sum+=v*v;} const rms=Math.sqrt(sum/buf.length); bar.style.width=Math.min(100,Math.round(rms*260))+'%'; const now=Date.now(); if(rms>thr&&now-last>1500){last=now;flash();} raf=requestAnimationFrame(tick); }; tick();
+  }catch(e){ alert(L('No pude usar el micrófono.','Couldn\'t use the mic.','Mikrofon ging nicht.')); } }
+  function flash(){ ovl.querySelector('.big').textContent=['🔔','👏','🚪','🔊','📣'][Math.floor(Math.random()*5)]; ovl.classList.add('on'); vibe([200,100,200,100,200]); let on=true,n=0; const bl=setInterval(()=>{on=!on;ovl.style.background=on?'#ffd166':'#ff6b6b';ovl.style.color=on?'#111':'#fff';if(++n>8)clearInterval(bl);},180); ovl.style.background='#ffd166';ovl.style.color='#111'; }
+  toggle.onclick=go; onClose(()=>{stop(); ovl.remove();});
+  host.append(panel(h('p',{style:'margin-top:0;color:var(--dim)'},L('El móvil escucha. Con un ruido fuerte (timbre, golpe, palmada) hace un flash grande y vibra.','The phone listens. On a loud sound (bell, knock, clap) it flashes big and buzzes.','Das Handy hört. Bei lautem Geräusch (Klingel, Klopfen) blitzt es groß und vibriert.')),
+    lbl(L('Sensibilidad:','Sensitivity:','Empfindlichkeit:')),sens, h('div',{class:'meter',style:'margin-top:14px'},bar),
+    h('div',{style:'display:flex;gap:10px;justify-content:center;align-items:center;font-weight:800;margin-top:10px'},dot,status), toggle,
+    h('div',{class:'hint'},L('Da permiso al micrófono. Toca la pantalla para quitar el aviso.','Allow the mic. Tap screen to clear the alert.','Mikrofon erlauben. Bildschirm tippen zum Löschen.'))));
+};
+
+/* --- 4 Lost & Found --- */
+IMPL.lost = (host)=>{
+  let photo=null;
+  const search=h('input',{type:'text',placeholder:L('mis llaves','my keys','meine Schlüssel')});
+  const found=h('div',{class:'found'});
+  const name=h('input',{type:'text',placeholder:L('Qué es (llaves, DS...)','What it is (keys, DS...)','Was (Schlüssel, DS...)')});
+  const place=h('input',{type:'text',style:'margin-top:10px',placeholder:L('Dónde lo dejas','Where you leave it','Wo du es hinlegst')});
+  const phInput=h('input',{type:'file',accept:'image/*',capture:'environment',style:'display:none'});
+  const phHint=h('div',{class:'hint'});
+  const list=h('div',{class:'list'});
+  phInput.addEventListener('change',e=>{ const f=e.target.files[0]; if(!f)return; const img=new Image(),rd=new FileReader(); rd.onload=()=>{img.onload=()=>{const cv=document.createElement('canvas');const mx=200;let w=img.width,h2=img.height;const r=Math.min(mx/w,mx/h2,1);w*=r;h2*=r;cv.width=w;cv.height=h2;cv.getContext('2d').drawImage(img,0,0,w,h2);photo=cv.toDataURL('image/jpeg',.7);phHint.textContent='✅ 📷';};img.src=rd.result;}; rd.readAsDataURL(f); });
+  function render(){ const a=ls('lost',[]); list.innerHTML=''; if(!a.length){ list.append(h('div',{class:'empty'},L('Todavía no guardaste nada.','Nothing saved yet.','Noch nichts gespeichert.'))); phHint.textContent=L('La foto se guarda solo en tu móvil.','The photo is saved only on your phone.','Das Foto bleibt nur auf deinem Handy.'); return; }
+    a.forEach((it,i)=>{ const row=h('div',{class:'item'}, it.ph?h('img',{src:it.ph}):h('div',{class:'ph'},'📦'), h('div',{class:'info'},h('div',{class:'nm'},it.nm),h('div',{class:'pl'},'📍 '+it.pl)), h('button',{class:'del',onclick:()=>{const arr=ls('lost',[]);arr.splice(i,1);save('lost',arr);render();}},'🗑️')); list.append(row); }); }
+  search.addEventListener('input',()=>{ const q=norm(search.value); if(!q){found.classList.remove('on');found.innerHTML='';return;} const a=ls('lost',[]); const hit=a.find(it=>norm(it.nm).includes(q)||q.includes(norm(it.nm))); found.classList.add('on'); found.innerHTML= hit?('🔑 '+L('¡Aquí!','Here!','Hier!')+' → '+hit.pl+(hit.ph?'<br><img src="'+hit.ph+'" style="margin-top:8px;max-width:150px;border-radius:12px">':'')):L('No lo tengo guardado.','Not saved.','Nicht gespeichert.'); });
+  function add(){ const n=name.value.trim(),p=place.value.trim(); if(!n||!p){phHint.textContent=L('Escribe qué es y dónde.','Type what and where.','Tippe was und wo.');return;} const a=ls('lost',[]); a.unshift({nm:n,pl:p,ph:photo,ts:Date.now()}); save('lost',a); name.value='';place.value='';photo=null;phHint.textContent=''; render(); }
+  render();
+  host.append(panel(lbl(L('¿Buscas algo?','Looking for something?','Suchst du etwas?')),search,found),
+    panel(lbl(L('Guardar una cosa nueva:','Save a new thing:','Neue Sache speichern:')),name,place, h('div',{class:'row',style:'margin-top:10px'},h('button',{class:'btn ghost',onclick:()=>phInput.click()},'📷 '+L('Foto','Photo','Foto')),h('button',{class:'btn good',onclick:add},'💾 '+L('Guardar','Save','Speichern'))), phInput, phHint),
+    list);
+};
+
+/* --- 5 Calm --- */
+IMPL.calm = (host)=>{
+  const ball=h('div',{class:'breath'}); const txt=h('div',{class:'display',style:'font-size:30px'},L('Listo','Ready','Bereit'));
+  const cnt=h('div',{class:'sub'}); let timers=[], rounds=0, running=false;
+  const phases=[['in',4000,1.6],['hold',4000,1.6],['out',6000,.7]];
+  function label(k){ return k==='in'?L('Toma aire...','Breathe in...','Einatmen...'):k==='hold'?L('Aguanta...','Hold...','Halten...'):L('Suelta...','Breathe out...','Ausatmen...'); }
+  function step(i){ if(!running)return; const [k,ms,sc]=phases[i]; txt.textContent=label(k); ball.style.transitionDuration=(ms/1000)+'s'; ball.style.transform='scale('+sc+')'; if(k==='in')beep(440,.1); if(k==='out'){rounds++;cnt.textContent=rounds+' '+L('respiraciones','breaths','Atemzüge');} timers.push(setTimeout(()=>step((i+1)%3),ms)); }
+  const btn=h('button',{class:'btn big good',style:'margin-top:10px'},'▶ '+L('Empezar','Start','Start'));
+  function stop(){ running=false; timers.forEach(clearTimeout); timers=[]; ball.style.transform='scale(1)'; txt.textContent=L('Bien hecho 💙','Well done 💙','Gut gemacht 💙'); btn.textContent='▶ '+L('Empezar','Start','Start'); btn.className='btn big good'; }
+  btn.onclick=()=>{ if(running){stop();return;} running=true; rounds=0; btn.textContent='⏹ '+L('Parar','Stop','Stopp'); btn.className='btn big bad'; step(0); };
+  onClose(stop);
+  host.append(panel(ball,txt,cnt,btn,h('div',{class:'hint'},L('Sigue la bola: crece al tomar aire, se encoge al soltar. 4-4-6.','Follow the ball: grows breathing in, shrinks breathing out. 4-4-6.','Folge dem Ball: größer beim Einatmen, kleiner beim Ausatmen. 4-4-6.'))));
+};
+
+/* --- 6 Flashlight / SOS --- */
+IMPL.flash = (host)=>{
+  let torch=false, sos=null, track=null;
+  const ovl=h('div',{class:'ovl',style:'background:#fff',onclick:()=>{ovl.classList.remove('on');torch=false;stopTorch();}}); document.body.appendChild(ovl);
+  async function realTorch(on){ try{ if(on){ const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}}); track=s.getVideoTracks()[0]; if(track.getCapabilities&&track.getCapabilities().torch){ await track.applyConstraints({advanced:[{torch:true}]}); } else { track.stop(); track=null; } } }catch(e){ track=null; } }
+  function stopTorch(){ if(track){try{track.applyConstraints({advanced:[{torch:false}]})}catch(e){} track.stop(); track=null;} }
+  const tBtn=h('button',{class:'btn big',style:'margin-bottom:10px'},'💡 '+L('Linterna','Flashlight','Lampe'));
+  tBtn.onclick=()=>{ ovl.style.background='#fff'; ovl.classList.add('on'); realTorch(true); };
+  const sBtn=h('button',{class:'btn big warn'},'🆘 SOS');
+  const S=[1,1,1,0,0,0,1,1,1]; // 1=dot 0=dash
+  function playSOS(){ if(sos){stopSOS();sBtn.textContent='🆘 SOS';sBtn.className='btn big warn';return;} sBtn.textContent='⏹ '+L('Parar','Stop','Stopp'); sBtn.className='btn big bad'; let i=0; ovl.style.background='#000'; ovl.classList.add('on');
+    function next(){ const unit=S[i%9]; const on=unit?250:650; ovl.style.background='#fff'; beep(900,on/1000); vibe(on); setTimeout(()=>{ ovl.style.background='#000'; i++; sos=setTimeout(next, i%9===0?900:200); },on); } next(); }
+  function stopSOS(){ if(sos)clearTimeout(sos),sos=null; ovl.classList.remove('on'); }
+  sBtn.onclick=playSOS;
+  onClose(()=>{stopSOS();stopTorch();ovl.remove();});
+  host.append(panel(tBtn,sBtn,h('div',{class:'hint'},L('SOS parpadea la señal de ayuda (· · · − − − · · ·) con luz, sonido y vibración. Toca la pantalla blanca para apagar.','SOS flashes the help signal (· · · − − − · · ·) with light, sound and vibration. Tap the white screen to turn off.','SOS blinkt das Hilfesignal (· · · − − − · · ·) mit Licht, Ton, Vibration. Tippe den weißen Bildschirm zum Aus.'))));
+};
+
+/* --- 7 Level --- */
+IMPL.level = (host)=>{
+  const box=h('div',{class:'bubblebox'}, h('div',{class:'cross'})); const bub=h('div',{class:'bubble'}); box.append(bub);
+  const deg=h('div',{class:'display',style:'font-size:30px'},'—'); const msg=h('div',{class:'sub'});
+  function handler(e){ const g=e.gamma||0, b=e.beta||0; const x=Math.max(-90,Math.min(90,g)), y=Math.max(-90,Math.min(90,b)); bub.style.left=(50+x/90*37)+'%'; bub.style.top=(50+y/90*37)+'%'; const flat=Math.abs(g)<2&&Math.abs(b)<2; deg.textContent=Math.round(g)+'° / '+Math.round(b)+'°'; msg.textContent=flat?L('¡Recto! ✅','Straight! ✅','Gerade! ✅'):''; }
+  const btn=h('button',{class:'btn big good',onclick:start},L('Tocar para activar el sensor','Tap to turn on the sensor','Sensor einschalten'));
+  async function start(){ try{ if(typeof DeviceOrientationEvent!=='undefined' && DeviceOrientationEvent.requestPermission){ const r=await DeviceOrientationEvent.requestPermission(); if(r!=='granted')return; } window.addEventListener('deviceorientation',handler); btn.style.display='none'; }catch(e){ window.addEventListener('deviceorientation',handler); btn.style.display='none'; } }
+  onClose(()=>window.removeEventListener('deviceorientation',handler));
+  host.append(panel(box,deg,msg,btn,h('div',{class:'hint'},L('Pon el móvil sobre una mesa o pared. La burbuja va al centro cuando está recto.','Put the phone on a table or wall. The bubble centers when it is straight.','Lege das Handy auf Tisch/Wand. Die Blase zentriert, wenn gerade.'))));
+};
+
+/* --- 8 Compass --- */
+IMPL.compass = (host)=>{
+  const box=h('div',{class:'compassbox'}); box.innerHTML='<svg viewBox="0 0 200 200" width="100%"><circle cx="100" cy="100" r="92" fill="#0005" stroke="#2b357a" stroke-width="3"/><text x="100" y="24" fill="#ff6b6b" font-size="18" text-anchor="middle" font-weight="900">N</text><text x="100" y="188" fill="#aab3e0" font-size="16" text-anchor="middle">S</text><text x="182" y="106" fill="#aab3e0" font-size="16" text-anchor="middle">E</text><text x="18" y="106" fill="#aab3e0" font-size="16" text-anchor="middle">O</text></svg>';
+  const needle=h('div',{class:'needle'}); needle.innerHTML='<svg viewBox="0 0 200 200" width="100%"><polygon points="100,20 88,100 112,100" fill="#ff6b6b"/><polygon points="100,180 88,100 112,100" fill="#eef2ff"/><circle cx="100" cy="100" r="7" fill="#7c8cff"/></svg>'; box.append(needle);
+  const deg=h('div',{class:'display'},'—'); const card=h('div',{class:'sub'});
+  function dirName(a){ const dirs=[L('Norte','North','Nord'),L('Noreste','NE','NO'),L('Este','East','Ost'),L('Sureste','SE','SO'),L('Sur','South','Süd'),L('Suroeste','SW','SW'),L('Oeste','West','West'),L('Noroeste','NW','NW')]; return dirs[Math.round(a/45)%8]; }
+  function handler(e){ let a=e.webkitCompassHeading!=null?e.webkitCompassHeading:(360-(e.alpha||0)); a=(a+360)%360; needle.style.transform='rotate('+(-a)+'deg)'; deg.textContent=Math.round(a)+'°'; card.textContent=dirName(a); }
+  const btn=h('button',{class:'btn big good',onclick:start},L('Tocar para activar','Tap to turn on','Einschalten'));
+  async function start(){ try{ if(typeof DeviceOrientationEvent!=='undefined'&&DeviceOrientationEvent.requestPermission){const r=await DeviceOrientationEvent.requestPermission(); if(r!=='granted')return;} window.addEventListener('deviceorientationabsolute',handler,true); window.addEventListener('deviceorientation',handler,true); btn.style.display='none'; }catch(e){ window.addEventListener('deviceorientation',handler,true); btn.style.display='none'; } }
+  onClose(()=>{window.removeEventListener('deviceorientation',handler,true);window.removeEventListener('deviceorientationabsolute',handler,true);});
+  host.append(panel(box,deg,card,btn,h('div',{class:'hint'},L('Aleja el móvil de imanes. La aguja roja apunta al Norte.','Keep away from magnets. The red needle points North.','Weg von Magneten. Die rote Nadel zeigt nach Norden.'))));
+};
+
+/* --- 9 Decide --- */
+IMPL.decide = (host)=>{
+  let mode='coin'; const out=h('div',{class:'big2'},'🎲'); const sub=h('div',{class:'sub'});
+  const chips=h('div',{class:'chips'}); [['coin',L('Moneda','Coin','Münze')],['dice',L('Dado','Dice','Würfel')],['yn',L('Sí / No','Yes / No','Ja / Nein')]].forEach(([m,n],i)=>chips.append(h('div',{class:'chip'+(i===0?' on':''),onclick:e=>{mode=m;[...chips.children].forEach(c=>c.classList.remove('on'));e.target.classList.add('on');out.textContent=m==='coin'?'🪙':m==='dice'?'🎲':'❓';sub.textContent='';}},n)));
+  function go(){ beep(600,.08); let frames=0; const iv=setInterval(()=>{ frames++; if(mode==='coin')out.textContent=Math.random()<.5?'🪙':'⭐'; else if(mode==='dice')out.textContent=['⚀','⚁','⚂','⚃','⚄','⚅'][Math.floor(Math.random()*6)]; else out.textContent=Math.random()<.5?'✅':'❌';
+    if(frames>10){ clearInterval(iv); beep(900,.15); vibe(80); if(mode==='coin'){const hd=Math.random()<.5;out.textContent=hd?'🪙':'⭐';sub.textContent=hd?L('CARA','HEADS','KOPF'):L('CRUZ','TAILS','ZAHL');} else if(mode==='dice'){const n=1+Math.floor(Math.random()*6);out.textContent=['⚀','⚁','⚂','⚃','⚄','⚅'][n-1];sub.textContent=n+'';} else {const y=Math.random()<.5;out.textContent=y?'✅':'❌';sub.textContent=y?L('¡SÍ!','YES!','JA!'):L('NO','NO','NEIN');} } },70); }
+  host.append(panel(chips,out,sub,h('button',{class:'btn big good',style:'margin-top:10px',onclick:go},'🎯 '+L('¡Tira!','Go!','Los!'))));
+};
+
+/* --- 10 Teams --- */
+IMPL.teams = (host)=>{
+  let n=2; const names=h('textarea',{placeholder:L('Kamyar\nMami\nJavier\nNorberto','Kamyar\nMami\nJavier\nNorberto','Kamyar\nMami\nJavier\nNorberto')}); names.value=ls('teamnames','')||'';
+  names.addEventListener('input',()=>save('teamnames',names.value));
+  const chips=h('div',{class:'chips'}); [2,3,4].forEach((k,i)=>chips.append(h('div',{class:'chip'+(i===0?' on':''),onclick:e=>{n=k;[...chips.children].forEach(c=>c.classList.remove('on'));e.target.classList.add('on');}},k+'')));
+  const res=h('div');
+  function arr(){ return names.value.split('\n').map(s=>s.trim()).filter(Boolean); }
+  function shuffle(a){ for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
+  function make(){ const a=arr(); if(a.length<2){res.innerHTML='';res.append(h('div',{class:'empty'},L('Escribe al menos 2 nombres.','Type at least 2 names.','Mindestens 2 Namen.')));return;} shuffle(a); const teams=[...Array(n)].map(()=>[]); a.forEach((p,i)=>teams[i%n].push(p)); res.innerHTML=''; teams.forEach((t,i)=>res.append(panel(lbl('🏅 '+L('Equipo','Team','Team')+' '+(i+1)),h('div',{style:'font-size:18px;line-height:1.6'},t.join(' · ')||'—')))); beep(800,.12); }
+  function pick(){ const a=arr(); if(!a.length)return; const w=a[Math.floor(Math.random()*a.length)]; res.innerHTML=''; res.append(panel(h('div',{class:'sub'},L('¡Le toca a...','It\'s the turn of...','Jetzt ist dran...')),h('div',{class:'big2',style:'font-size:40px'},'🎯 '+w))); beep(900,.15);vibe(80); }
+  host.append(panel(lbl(L('Nombres (uno por línea):','Names (one per line):','Namen (einer pro Zeile):')),names,h('div',{style:'height:12px'}),lbl(L('¿Cuántos equipos?','How many teams?','Wie viele Teams?')),chips,h('div',{class:'row',style:'margin-top:12px'},h('button',{class:'btn good',onclick:make},'🤝 '+L('Hacer equipos','Make teams','Teams machen')),h('button',{class:'btn ghost',onclick:pick},'🎯 '+L('Elegir uno','Pick one','Einen wählen')))),res);
+};
+
+/* --- 11 Wheel --- */
+IMPL.wheel = (host)=>{
+  const names=h('textarea',{placeholder:'Kamyar\nMami\nJavier'}); names.value=ls('teamnames','')||'Kamyar\nMami\nJavier';
+  const wrap=h('div',{class:'wheelwrap'}, h('div',{class:'ptr'},'🔻')); const svg=h('div',{style:'width:100%;transition:transform 3.5s cubic-bezier(.17,.67,.2,1)'}); wrap.append(svg);
+  const out=h('div',{class:'display',style:'font-size:30px'},'🎡'); let rot=0;
+  const COL=['#7c8cff','#36d399','#ffd166','#ff6b6b','#b983ff','#4dd4e8','#ff9f68','#9effcf'];
+  function arr(){ return names.value.split('\n').map(s=>s.trim()).filter(Boolean); }
+  function drawWheel(){ const a=arr(); const nn=Math.max(1,a.length); let s='<svg viewBox="0 0 200 200" width="100%">'; const step=360/nn;
+    a.forEach((name,i)=>{ const a0=(i*step-90)*Math.PI/180, a1=((i+1)*step-90)*Math.PI/180; const x0=100+95*Math.cos(a0),y0=100+95*Math.sin(a0),x1=100+95*Math.cos(a1),y1=100+95*Math.sin(a1); s+='<path d="M100,100 L'+x0+','+y0+' A95,95 0 0,1 '+x1+','+y1+' Z" fill="'+COL[i%COL.length]+'"/>'; const am=(a0+a1)/2; s+='<text x="'+(100+58*Math.cos(am))+'" y="'+(100+58*Math.sin(am))+'" fill="#111" font-size="11" font-weight="800" text-anchor="middle" transform="rotate('+((i+.5)*step)+' '+(100+58*Math.cos(am))+' '+(100+58*Math.sin(am))+')">'+name.slice(0,8)+'</text>'; });
+    s+='</svg>'; svg.innerHTML=s; }
+  names.addEventListener('input',()=>{save('teamnames',names.value);drawWheel();});
+  function spin(){ const a=arr(); if(!a.length)return; const win=Math.floor(Math.random()*a.length); const step=360/a.length; rot+=360*4+(360-(win*step+step/2)); svg.style.transform='rotate('+rot+'deg)'; out.textContent='...'; beep(500,.1); setTimeout(()=>{out.textContent='🎉 '+a[win];beep(900,.18);vibe(100);},3600); }
+  drawWheel();
+  host.append(panel(lbl(L('Nombres (uno por línea):','Names (one per line):','Namen (einer pro Zeile):')),names),panel(wrap,out,h('button',{class:'btn big good',onclick:spin},'🎡 '+L('¡Girar!','Spin!','Drehen!'))));
+};
+
+/* --- 12 Magnifier --- */
+IMPL.mag = (host)=>{
+  const video=h('video',{class:'cam',autoplay:true,playsinline:true,muted:true}); let stream=null,z=1,frozen=false;
+  const canvas=h('canvas',{style:'display:none;width:100%;border-radius:14px'});
+  const range=h('input',{type:'range',min:1,max:5,step:'0.1',value:1}); range.addEventListener('input',()=>{z=parseFloat(range.value);video.style.transform='scale('+z+')';});
+  const freeze=h('button',{class:'btn'},'📸 '+L('Congelar','Freeze','Einfrieren'));
+  freeze.onclick=()=>{ if(!frozen){ canvas.width=video.videoWidth;canvas.height=video.videoHeight; canvas.getContext('2d').drawImage(video,0,0); canvas.style.transform='scale('+z+')'; canvas.style.display='block'; video.style.display='none'; freeze.textContent='▶ '+L('En vivo','Live','Live'); frozen=true; } else { canvas.style.display='none'; video.style.display='block'; freeze.textContent='📸 '+L('Congelar','Freeze','Einfrieren'); frozen=false; } };
+  async function start(){ try{ stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}}); video.srcObject=stream; }catch(e){ host.prepend(h('div',{class:'hint'},L('No pude usar la cámara.','Couldn\'t use the camera.','Kamera ging nicht.'))); } }
+  onClose(()=>{ if(stream)stream.getTracks().forEach(t=>t.stop()); });
+  start();
+  host.append(panel(h('div',{style:'overflow:hidden;border-radius:14px'},video,canvas),lbl('🔎 '+L('Zoom:','Zoom:','Zoom:')),range,h('div',{style:'height:10px'}),freeze,h('div',{class:'hint'},L('Acerca el móvil a las letras pequeñas. Congela para leer sin pulso.','Move the phone near small letters. Freeze to read steady.','Halte das Handy an kleine Buchstaben. Einfrieren zum ruhigen Lesen.'))));
+};
+
+/* --- 13 Stopwatch --- */
+IMPL.stop = (host)=>{
+  let t0=0,acc=0,run=false,raf=null; const disp=h('div',{class:'display'},'00:00.0'); const laps=h('div',{class:'list'});
+  function fmt(ms){ const m=Math.floor(ms/60000),s=Math.floor(ms/1000)%60,d=Math.floor(ms/100)%10; return (m<10?'0':'')+m+':'+(s<10?'0':'')+s+'.'+d; }
+  function tick(){ disp.textContent=fmt(acc+(run?Date.now()-t0:0)); raf=requestAnimationFrame(tick); }
+  const start=h('button',{class:'btn good'},'▶ '+L('Empezar','Start','Start'));
+  start.onclick=()=>{ if(run){ acc+=Date.now()-t0; run=false; start.textContent='▶ '+L('Seguir','Resume','Weiter'); start.className='btn good'; } else { t0=Date.now(); run=true; start.textContent='⏸ '+L('Pausa','Pause','Pause'); start.className='btn warn'; } };
+  const lap=h('button',{class:'btn ghost',onclick:()=>{ const n=laps.children.length+1; laps.prepend(h('div',{class:'it'},h('div',{class:'tx'},L('Vuelta','Lap','Runde')+' '+n+': '+fmt(acc+(run?Date.now()-t0:0))))); }},'🚩 '+L('Vuelta','Lap','Runde'));
+  const reset=h('button',{class:'btn bad',onclick:()=>{ acc=0;run=false;t0=0;laps.innerHTML='';start.textContent='▶ '+L('Empezar','Start','Start');start.className='btn good'; }},'↺ '+L('Reiniciar','Reset','Reset'));
+  tick(); onClose(()=>cancelAnimationFrame(raf));
+  host.append(panel(disp,h('div',{class:'row',style:'margin-top:12px'},start,lap,reset)),panel(laps));
+};
+
+/* --- 14 Tally --- */
+IMPL.tally = (host)=>{
+  let v=ls('tally',0); const disp=h('div',{class:'display',style:'font-size:80px'},v+'');
+  function set(nv){ v=Math.max(0,nv); disp.textContent=v; save('tally',v); beep(700,.05); vibe(30); }
+  host.append(panel(disp,h('button',{class:'btn big good',style:'font-size:28px;padding:26px',onclick:()=>set(v+1)},'+1'),
+    h('div',{class:'row',style:'margin-top:10px'},h('button',{class:'btn ghost',onclick:()=>set(v-1)},'−1'),h('button',{class:'btn bad',onclick:()=>set(0)},'↺ '+L('A cero','Reset','Null'))),
+    h('div',{class:'hint'},L('Cuenta lo que quieras: saltos, coches, puntos... Se guarda solo.','Count anything: jumps, cars, points... It saves itself.','Zähle alles: Sprünge, Autos, Punkte... Speichert selbst.'))));
+};
+
+/* --- 15 Calculator --- */
+IMPL.calc = (host)=>{
+  let expr=''; const disp=h('div',{class:'display',style:'font-size:40px;min-height:50px;word-break:break-all'},'0');
+  function upd(){ disp.textContent=expr||'0'; }
+  function push(c){ expr+=c; upd(); }
+  function eq(){ try{ const safe=expr.replace(/×/g,'*').replace(/÷/g,'/'); if(!/^[-+*/.()0-9\s]+$/.test(safe))return; let r=Function('return('+safe+')')(); r=Math.round(r*1e8)/1e8; expr=String(r); upd(); beep(800,.07); }catch(e){ disp.textContent='?'; expr=''; } }
+  const keys=[['7','7'],['8','8'],['9','9'],['÷','÷'],['4','4'],['5','5'],['6','6'],['×','×'],['1','1'],['2','2'],['3','3'],['-','-'],['0','0'],['.','.'],['=','=',1],['+','+']];
+  const grid=h('div',{class:'kb'});
+  grid.append(h('button',{class:'btn bad',onclick:()=>{expr='';upd();}},'C'),h('button',{class:'btn ghost',onclick:()=>{expr=expr.slice(0,-1);upd();}},'⌫'),h('button',{class:'btn ghost',onclick:()=>push('(')},'('),h('button',{class:'btn ghost',onclick:()=>push(')')},')'));
+  keys.forEach(([t,v,eqk])=>grid.append(h('button',{class:eqk?'btn good':'btn ghost',onclick:()=> v==='='?eq():push(v)},t)));
+  host.append(panel(disp),panel(grid));
+};
+
+/* --- 16 Converter --- */
+IMPL.convert = (host)=>{
+  const CATS={len:{name:L('Longitud','Length','Länge'),base:'m',u:{m:1,cm:0.01,km:1000,mi:1609.34,ft:0.3048,in:0.0254}},
+    wt:{name:L('Peso','Weight','Gewicht'),base:'kg',u:{kg:1,g:0.001,lb:0.453592,oz:0.0283495}},
+    tmp:{name:L('Temperatura','Temperature','Temperatur'),u:{'°C':1,'°F':1}},
+    spd:{name:L('Velocidad','Speed','Geschw.'),base:'kmh',u:{'km/h':1,'mph':1.60934,'m/s':3.6}}};
+  let cat='len'; const chips=h('div',{class:'chips'}); Object.keys(CATS).forEach((k,i)=>chips.append(h('div',{class:'chip'+(i===0?' on':''),onclick:e=>{cat=k;[...chips.children].forEach(c=>c.classList.remove('on'));e.target.classList.add('on');build();}},CATS[k].name)));
+  const inp=h('input',{type:'number',value:1}); const from=h('select'); const res=h('div',{class:'list'});
+  function build(){ from.innerHTML=''; Object.keys(CATS[cat].u).forEach(u=>from.append(h('option',{value:u},u))); calc(); }
+  function calc(){ const v=parseFloat(inp.value)||0; res.innerHTML=''; const u=CATS[cat].u, f=from.value;
+    Object.keys(u).forEach(to=>{ if(to===f)return; let out;
+      if(cat==='tmp'){ let c=f==='°C'?v:(v-32)*5/9; out=to==='°C'?c:c*9/5+32; }
+      else out=v*u[f]/u[to];
+      res.append(h('div',{class:'it'},h('div',{class:'tx'},Math.round(out*10000)/10000+' '+to))); }); }
+  inp.addEventListener('input',calc); from.addEventListener('change',calc); build();
+  host.append(panel(chips),panel(h('div',{class:'row'},inp,from),res));
+};
+
+/* --- 17 Notes --- */
+IMPL.notes = (host)=>{
+  const ta=h('textarea',{style:'min-height:300px',placeholder:L('Escribe aquí...','Write here...','Schreib hier...')}); ta.value=ls('notes','')||'';
+  const saved=h('div',{class:'hint'});
+  ta.addEventListener('input',()=>{ save('notes',ta.value); saved.textContent='💾 '+L('Guardado','Saved','Gespeichert'); });
+  host.append(panel(ta,saved));
+};
+
+/* --- generic list (todo/shop) --- */
+function listTool(key,ph){ return (host)=>{
+  const inp=h('input',{type:'text',placeholder:ph()}); const list=h('div',{class:'list'});
+  function render(){ const a=ls(key,[]); list.innerHTML=''; if(!a.length){list.append(h('div',{class:'empty'},L('Lista vacía.','Empty list.','Leere Liste.')));return;}
+    a.forEach((it,i)=>{ const cb=h('input',{type:'checkbox'}); cb.checked=it.done; cb.onchange=()=>{const arr=ls(key,[]);arr[i].done=cb.checked;save(key,arr);render();};
+      const row=h('div',{class:'it'+(it.done?' done':'')},cb,h('div',{class:'tx'},it.t),h('button',{class:'x',onclick:()=>{const arr=ls(key,[]);arr.splice(i,1);save(key,arr);render();}},'🗑️')); list.append(row); }); }
+  function add(){ const t=inp.value.trim(); if(!t)return; const a=ls(key,[]); a.push({t,done:false}); save(key,a); inp.value=''; render(); }
+  inp.addEventListener('keydown',e=>{if(e.key==='Enter')add();}); render();
+  host.append(panel(h('div',{class:'row'},inp,h('button',{class:'btn good',style:'flex:0 0 auto',onclick:add},'➕')),
+    h('button',{class:'btn ghost',onclick:()=>{save(key,ls(key,[]).filter(x=>!x.done));render();}},'🧹 '+L('Quitar hechos','Clear done','Erledigte weg'))),list);
+}; }
+IMPL.todo = listTool('todo',()=>L('Nueva tarea...','New task...','Neue Aufgabe...'));
+IMPL.shop = listTool('shop',()=>L('Añadir a la compra...','Add to shopping...','Zum Einkauf...'));
+
+/* --- 20 Metronome --- */
+IMPL.metro = (host)=>{
+  let bpm=100,playing=false,iv=null,beat=0; const disp=h('div',{class:'display'},bpm+' BPM'); const dot=h('div',{class:'big2'},'●');
+  const range=h('input',{type:'range',min:40,max:208,value:bpm}); range.addEventListener('input',()=>{bpm=parseInt(range.value);disp.textContent=bpm+' BPM'; if(playing){start(true);}});
+  function start(restart){ if(iv)clearInterval(iv); if(!restart){playing=true;} beat=0; iv=setInterval(()=>{ const accent=beat%4===0; beep(accent?1200:800,.05,'square'); dot.style.color=accent?'var(--warn)':'var(--good)'; dot.style.transform='scale(1.4)'; setTimeout(()=>dot.style.transform='scale(1)',90); beat++; },60000/bpm); }
+  function stop(){ playing=false; if(iv)clearInterval(iv),iv=null; dot.style.color='var(--dim)'; }
+  const btn=h('button',{class:'btn big good',onclick:()=>{ if(playing){stop();btn.textContent='▶ '+L('Empezar','Start','Start');btn.className='btn big good';} else {start();btn.textContent='⏹ '+L('Parar','Stop','Stopp');btn.className='btn big bad';} }},'▶ '+L('Empezar','Start','Start'));
+  onClose(stop);
+  host.append(panel(disp,dot,range,h('div',{style:'height:12px'}),btn,h('div',{class:'hint'},L('Mueve la barra para el ritmo. El primer golpe de cada 4 es más fuerte.','Slide for tempo. The first of each 4 beats is louder.','Schieberegler für Tempo. Der erste von 4 Schlägen ist lauter.'))));
+};
+
+/* --- 21 Draw --- */
+IMPL.draw = (host)=>{
+  const cv=h('canvas',{class:'draw'}); let color='#1b2250',size=6,drawing=false,last=null;
+  const colors=['#1b2250','#ff6b6b','#ffd166','#36d399','#7c8cff','#b983ff','#ff9f68','#ffffff'];
+  const pal=h('div',{class:'chips'}); colors.forEach((c,i)=>pal.append(h('div',{class:'chip'+(i===0?' on':''),style:'background:'+c+';width:36px;height:36px;padding:0;border-radius:10px',onclick:e=>{color=c;[...pal.children].forEach(x=>x.style.outline='none');e.target.style.outline='3px solid #fff';}})));
+  const sizes=h('div',{class:'chips'}); [3,6,12,22].forEach((s,i)=>sizes.append(h('div',{class:'chip'+(i===1?' on':''),onclick:e=>{size=s;[...sizes.children].forEach(c=>c.classList.remove('on'));e.target.classList.add('on');}},s+'')));
+  function ctx(){ return cv.getContext('2d'); }
+  function pos(e){ const r=cv.getBoundingClientRect(); const t=e.touches?e.touches[0]:e; return {x:(t.clientX-r.left)*cv.width/r.width,y:(t.clientY-r.top)*cv.height/r.height}; }
+  function down(e){ e.preventDefault(); drawing=true; last=pos(e); }
+  function move(e){ if(!drawing)return; e.preventDefault(); const p=pos(e); const c=ctx(); c.strokeStyle=color;c.lineWidth=size;c.lineCap='round';c.lineJoin='round'; c.beginPath();c.moveTo(last.x,last.y);c.lineTo(p.x,p.y);c.stroke(); last=p; }
+  function up(){ drawing=false; }
+  cv.addEventListener('pointerdown',down); cv.addEventListener('pointermove',move); window.addEventListener('pointerup',up);
+  onClose(()=>window.removeEventListener('pointerup',up));
+  setTimeout(()=>{ cv.width=cv.clientWidth; cv.height=340; const c=ctx();c.fillStyle='#fff';c.fillRect(0,0,cv.width,cv.height); },30);
+  const clear=h('button',{class:'btn bad',onclick:()=>{const c=ctx();c.fillStyle='#fff';c.fillRect(0,0,cv.width,cv.height);}},'🗑️ '+L('Borrar','Clear','Löschen'));
+  const dl=h('button',{class:'btn good',onclick:()=>{const a=document.createElement('a');a.download='kmm-dibujo.png';a.href=cv.toDataURL();a.click();}},'💾 '+L('Guardar','Save','Speichern'));
+  host.append(panel(cv),panel(pal,h('div',{style:'height:10px'}),sizes,h('div',{class:'row',style:'margin-top:12px'},clear,dl)));
+};
+
+/* --- 22 Piano --- */
+IMPL.piano = (host)=>{
+  const notes=[['C','Do',261.63],['D','Re',293.66],['E','Mi',329.63],['F','Fa',349.23],['G','Sol',392],['A','La',440],['B','Si',493.88],['C²','Do',523.25]];
+  const board=h('div',{class:'piano'});
+  notes.forEach(([n,sol,f])=>{ const k=h('div',{class:'key'},L(sol,n,n)); const play=()=>{ const c=ac(),o=c.createOscillator(),g=c.createGain();o.type='triangle';o.frequency.value=f;o.connect(g);g.connect(c.destination);g.gain.setValueAtTime(.35,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+.6);o.start();o.stop(c.currentTime+.6); k.style.background='#c9d4ff';setTimeout(()=>k.style.background='',150); }; k.addEventListener('pointerdown',e=>{e.preventDefault();play();}); board.append(k); });
+  host.append(panel(board,h('div',{class:'hint'},L('Toca las teclas para hacer música. Do Re Mi Fa Sol La Si Do.','Tap the keys to make music. C D E F G A B C.','Tippe die Tasten für Musik. C D E F G A B C.'))));
+};
+
+/* --- 23 Spelling --- */
+IMPL.spell = (host)=>{
+  let code='es-ES'; const inp=h('input',{type:'text',placeholder:L('Escribe una palabra','Type a word','Tippe ein Wort')});
+  const letters=h('div',{class:'words'});
+  const chips=h('div',{class:'chips'}); [['es-ES','🇪🇸'],['en-US','🇬🇧'],['de-DE','🇩🇪']].forEach(([c,f],i)=>chips.append(h('div',{class:'chip'+(i===0?' on':''),onclick:e=>{code=c;[...chips.children].forEach(x=>x.classList.remove('on'));e.target.classList.add('on');}},f)));
+  function show(){ letters.innerHTML=''; (inp.value||'').split('').forEach(ch=>letters.append(h('span',null,ch))); }
+  inp.addEventListener('input',show);
+  host.append(panel(chips,inp,letters,h('div',{class:'row',style:'margin-top:10px'},h('button',{class:'btn good',onclick:()=>speak(inp.value,code)},'🔊 '+L('Escuchar palabra','Hear word','Wort hören')),h('button',{class:'btn ghost',onclick:()=>{ (inp.value||'').split('').forEach((ch,i)=>setTimeout(()=>speak(ch,code),i*700)); }},'🔤 '+L('Letra a letra','Letter by letter','Buchstabe für Buchstabe'))),h('div',{class:'hint'},L('Escribe y escúchalo. Ayuda a leer y escribir mejor.','Type and listen. Helps you read and write better.','Tippe und höre. Hilft beim Lesen und Schreiben.'))));
+};
+
+/* --- 24 Times tables --- */
+IMPL.tables = (host)=>{
+  let a,b,streak=0; const q=h('div',{class:'display',style:'font-size:44px'}); const inp=h('input',{type:'number',placeholder:'?'});
+  const msg=h('div',{class:'sub',style:'min-height:24px'}); const strk=h('div',{style:'text-align:center;font-weight:800'});
+  function next(){ a=1+Math.floor(Math.random()*10); b=1+Math.floor(Math.random()*10); q.textContent=a+' × '+b+' = ?'; inp.value=''; msg.textContent=''; inp.focus(); }
+  function check(){ if(parseInt(inp.value,10)===a*b){ streak++; msg.textContent='✅ '+L('¡Correcto!','Correct!','Richtig!'); msg.style.color='var(--good)'; beep(880,.1);setTimeout(()=>beep(1175,.12),110); strk.textContent='🔥 '+streak; setTimeout(next,700); } else { streak=0; msg.textContent='❌ '+L('Era','It was','Es war')+' '+(a*b); msg.style.color='var(--bad)'; strk.textContent=''; } }
+  inp.addEventListener('keydown',e=>{if(e.key==='Enter')check();}); next();
+  host.append(panel(q,inp,h('button',{class:'btn big good',style:'margin-top:10px',onclick:check},'✔ '+L('Comprobar','Check','Prüfen')),msg,strk));
+};
+
+/* --- 25 Mood --- */
+IMPL.mood = (host)=>{
+  const MOODS=['😄','🙂','😐','😟','😢','😡']; const row=h('div',{class:'moodrow'}); const hist=h('div',{class:'hist'});
+  function render(){ const data=ls('mood',{}); const t=data[today()]; row.innerHTML=''; MOODS.forEach(m=>row.append(h('span',{class:m===t?'on':'',onclick:()=>{const d=ls('mood',{});d[today()]=m;save('mood',d);beep(700,.08);render();}},m)));
+    const days=Object.keys(data).sort().slice(-14); hist.innerHTML=''; days.forEach(d=>hist.append(h('span',{title:d},data[d]))); }
+  render();
+  host.append(panel(h('div',{class:'sub'},L('¿Cómo te sientes hoy?','How do you feel today?','Wie fühlst du dich heute?')),row),panel(lbl(L('Últimos días:','Last days:','Letzte Tage:')),hist,h('div',{class:'hint'},L('Toca tu ánimo cada día y mira cómo cambias.','Tap your mood each day and see how you change.','Tippe täglich deine Stimmung und sieh die Änderung.'))));
+};
+
+/* --- 26 Journal --- */
+IMPL.journal = (host)=>{
+  const a=h('input',{type:'text',placeholder:'1. ...'}),b=h('input',{type:'text',style:'margin-top:8px',placeholder:'2. ...'}),c=h('input',{type:'text',style:'margin-top:8px',placeholder:'3. ...'});
+  const list=h('div',{class:'list'});
+  function render(){ const data=ls('journal',[]); list.innerHTML=''; if(!data.length){list.append(h('div',{class:'empty'},L('Aún no hay notas.','No notes yet.','Noch keine Notizen.')));return;} data.slice().reverse().forEach(e=>list.append(panel(lbl('📅 '+e.d),h('div',{style:'line-height:1.6'},e.items.map(x=>'• '+x).join('\n'))))); }
+  function saveE(){ const items=[a.value,b.value,c.value].map(s=>s.trim()).filter(Boolean); if(!items.length)return; const data=ls('journal',[]); const i=data.findIndex(x=>x.d===today()); if(i>=0)data[i]={d:today(),items}; else data.push({d:today(),items}); save('journal',data); a.value=b.value=c.value=''; beep(800,.1); render(); }
+  const ex=ls('journal',[]).find(x=>x.d===today()); if(ex){a.value=ex.items[0]||'';b.value=ex.items[1]||'';c.value=ex.items[2]||'';}
+  render();
+  host.append(panel(h('div',{class:'sub'},L('3 cosas buenas de hoy ✨','3 good things today ✨','3 gute Dinge heute ✨')),a,b,c,h('button',{class:'btn big good',style:'margin-top:12px',onclick:saveE},'💾 '+L('Guardar','Save','Speichern'))),list);
+};
+
+/* --- 27 Habits --- */
+IMPL.habits = (host)=>{
+  const def=['💧 '+L('Agua','Water','Wasser'),'🪥 '+L('Dientes','Teeth','Zähne'),'📖 '+L('Leer','Read','Lesen'),'🤸 '+L('Ejercicio','Exercise','Sport')];
+  if(!ls('habitlist',null))save('habitlist',def);
+  const inp=h('input',{type:'text',placeholder:L('Nuevo hábito...','New habit...','Neue Gewohnheit...')});
+  const list=h('div',{class:'list'}); const info=h('div',{class:'sub'});
+  function render(){ const habits=ls('habitlist',def); const done=ls('habitdone',{})[today()]||{}; list.innerHTML='';
+    habits.forEach((hb,i)=>{ const cb=h('input',{type:'checkbox'}); cb.checked=!!done[hb]; cb.onchange=()=>{ const all=ls('habitdone',{}); all[today()]=all[today()]||{}; all[today()][hb]=cb.checked; save('habitdone',all); beep(700,.06); render(); };
+      list.append(h('div',{class:'it'+(cb.checked?' done':'')},cb,h('div',{class:'tx'},hb),h('button',{class:'x',onclick:()=>{const hs=ls('habitlist',def);hs.splice(i,1);save('habitlist',hs);render();}},'🗑️'))); });
+    const d=ls('habitdone',{})[today()]||{}; const n=Object.values(d).filter(Boolean).length; info.textContent='✅ '+n+'/'+habits.length+' '+L('hoy','today','heute'); }
+  function add(){ const t=inp.value.trim(); if(!t)return; const hs=ls('habitlist',def); hs.push(t); save('habitlist',hs); inp.value=''; render(); }
+  render();
+  host.append(panel(info,list),panel(h('div',{class:'row'},inp,h('button',{class:'btn good',style:'flex:0 0 auto',onclick:add},'➕'))));
+};
+
+/* --- 28 Countdown --- */
+IMPL.count = (host)=>{
+  const name=h('input',{type:'text',placeholder:L('Mi cumpleaños','My birthday','Mein Geburtstag')}); const date=h('input',{type:'date'});
+  const ev=ls('countdown',null); if(ev){name.value=ev.n;date.value=ev.d;}
+  const big=h('div',{class:'display',style:'font-size:64px'},'—'); const sub=h('div',{class:'sub'}); let iv=null;
+  function run(){ if(iv)clearInterval(iv); const e=ls('countdown',null); if(!e||!e.d){big.textContent='—';sub.textContent='';return;}
+    function upd(){ const now=new Date(); const target=new Date(e.d+'T00:00:00'); const diff=target-now; if(diff<=0){big.textContent='🎉';sub.textContent=L('¡Es hoy!','It\'s today!','Ist heute!');return;} const days=Math.floor(diff/86400000),hrs=Math.floor(diff/3600000)%24,min=Math.floor(diff/60000)%60; big.textContent=days; sub.textContent=(e.n?e.n+' · ':'')+days+' '+L('días','days','Tage')+' '+hrs+'h '+min+'m'; }
+    upd(); iv=setInterval(upd,1000*30); }
+  function saveE(){ save('countdown',{n:name.value.trim(),d:date.value}); run(); beep(800,.1); }
+  run(); onClose(()=>iv&&clearInterval(iv));
+  host.append(panel(big,sub),panel(lbl(L('¿Qué día especial?','What special day?','Welcher besondere Tag?')),name,h('div',{style:'height:8px'}),date,h('button',{class:'btn big good',style:'margin-top:12px',onclick:saveE},'💾 '+L('Guardar','Save','Speichern'))));
+};
+
+/* --- 29 White noise --- */
+IMPL.noise = (host)=>{
+  let node=null,gain=null,type='white';
+  const chips=h('div',{class:'chips'}); [['white',L('Blanco','White','Weiß')],['brown',L('Grave','Brown','Braun')],['rain',L('Lluvia','Rain','Regen')]].forEach(([k,n],i)=>chips.append(h('div',{class:'chip'+(i===0?' on':''),onclick:e=>{type=k;[...chips.children].forEach(c=>c.classList.remove('on'));e.target.classList.add('on'); if(node){stop();go();}}},n)));
+  const vol=h('input',{type:'range',min:0,max:1,step:'0.05',value:0.4}); vol.addEventListener('input',()=>{if(gain)gain.gain.value=parseFloat(vol.value);});
+  function makeBuffer(c){ const len=c.sampleRate*2; const buf=c.createBuffer(1,len,c.sampleRate); const d=buf.getChannelData(0); let last=0; for(let i=0;i<len;i++){ let w=Math.random()*2-1; if(type==='brown'){ last=(last+0.02*w)/1.02; d[i]=last*3.5; } else if(type==='rain'){ last=0.96*last+0.04*w; d[i]=(w*0.3+last*0.7); } else d[i]=w; } return buf; }
+  function go(){ const c=ac(); node=c.createBufferSource(); node.buffer=makeBuffer(c); node.loop=true; gain=c.createGain(); gain.gain.value=parseFloat(vol.value); node.connect(gain); gain.connect(c.destination); node.start(); }
+  function stop(){ if(node){try{node.stop()}catch(e){} node=null;} }
+  const btn=h('button',{class:'btn big good',onclick:()=>{ if(node){stop();btn.textContent='▶ '+L('Sonar','Play','Abspielen');btn.className='btn big good';} else {go();btn.textContent='⏹ '+L('Parar','Stop','Stopp');btn.className='btn big bad';} }},'▶ '+L('Sonar','Play','Abspielen'));
+  onClose(stop);
+  host.append(panel(chips,h('div',{style:'height:12px'}),lbl('🔊 '+L('Volumen','Volume','Lautstärke')),vol,h('div',{style:'height:12px'}),btn,h('div',{class:'hint'},L('Sonidos suaves para dormir, relajarte o concentrarte.','Soft sounds to sleep, relax or focus.','Sanfte Töne zum Schlafen, Entspannen oder Fokus.'))));
+};
+
+/* --- 30 Secret code --- */
+IMPL.code = (host)=>{
+  let shift=3,mode='enc'; const inp=h('textarea',{placeholder:L('Tu mensaje secreto','Your secret message','Deine Geheimnachricht')});
+  const out=h('div',{class:'panel',style:'word-break:break-word;font-size:18px;min-height:40px'});
+  const sr=h('input',{type:'range',min:1,max:25,value:3}); const sv=h('span',null,'3');
+  sr.addEventListener('input',()=>{shift=parseInt(sr.value);sv.textContent=shift;calc();});
+  function caesar(s,k){ return s.replace(/[a-zñ]/gi,ch=>{ const low=ch.toLowerCase()==='ñ'; if(low)return ch; const base=ch<='Z'?65:97; return String.fromCharCode((ch.charCodeAt(0)-base+k+26)%26+base); }); }
+  function calc(){ const k=mode==='enc'?shift:-shift; out.textContent=caesar(inp.value,k)||'—'; }
+  inp.addEventListener('input',calc);
+  const chips=h('div',{class:'chips'}); [['enc',L('🔒 Cifrar','🔒 Encode','🔒 Kodieren')],['dec',L('🔓 Descifrar','🔓 Decode','🔓 Dekodieren')]].forEach(([m,n],i)=>chips.append(h('div',{class:'chip'+(i===0?' on':''),onclick:e=>{mode=m;[...chips.children].forEach(c=>c.classList.remove('on'));e.target.classList.add('on');calc();}},n)));
+  calc();
+  host.append(panel(chips,inp,h('div',{class:'row',style:'margin:12px 0;align-items:center'},h('span',{class:'lbl',style:'margin:0'},L('Clave:','Key:','Schlüssel:')),sr,sv)),out,h('div',{class:'hint'},L('Escribe un mensaje y mándaselo a un amigo con la misma clave para leerlo.','Write a message and send it to a friend with the same key to read it.','Schreibe eine Nachricht und schicke sie mit dem gleichen Schlüssel.')));
+};
+
+/* ========= gamepad ========= */
+let focusIndex=0, padPrev={};
+function tiles(){ return [...document.querySelectorAll('#hubgrid .tile')]; }
+function cols(){ const g=getComputedStyle(document.getElementById('hubgrid')).gridTemplateColumns; return Math.max(1,g.split(' ').length); }
+function updateFocus(){ const hubOn=document.getElementById('hub').classList.contains('on'); tiles().forEach((el,i)=>el.classList.toggle('focus',hubOn&&i===focusIndex)); const t=tiles()[focusIndex]; if(hubOn&&t)t.scrollIntoView({block:'nearest'}); }
+function padLoop(){
+  const gps=navigator.getGamepads?navigator.getGamepads():[];
+  for(const gp of gps){ if(!gp)continue; const ax=gp.axes||[],b=gp.buttons||[];
+    const p=(id,v)=>{ const was=padPrev[gp.index+id]; padPrev[gp.index+id]=v; return v&&!was; };
+    const hubOn=document.getElementById('hub').classList.contains('on');
+    const right=p('r',(b[15]&&b[15].pressed)||ax[0]>.5), left=p('l',(b[14]&&b[14].pressed)||ax[0]<-.5);
+    const down=p('d',(b[13]&&b[13].pressed)||ax[1]>.5), up=p('u',(b[12]&&b[12].pressed)||ax[1]<-.5);
+    const A=p('a',b[0]&&b[0].pressed), B=p('b',b[1]&&b[1].pressed);
+    if(hubOn){ const n=tiles().length,c=cols();
+      if(right){focusIndex=(focusIndex+1)%n;updateFocus();} if(left){focusIndex=(focusIndex-1+n)%n;updateFocus();}
+      if(down){focusIndex=Math.min(n-1,focusIndex+c);updateFocus();} if(up){focusIndex=Math.max(0,focusIndex-c);updateFocus();}
+      if(A&&tiles()[focusIndex])tiles()[focusIndex].click();
+    } else { if(B)closeTool(); }
+  }
+  requestAnimationFrame(padLoop);
+}
+requestAnimationFrame(padLoop);
+
+if('speechSynthesis' in window){ speechSynthesis.onvoiceschanged=()=>{}; speechSynthesis.getVoices(); }
+applyLang();
+</script>
+</body>
+</html>

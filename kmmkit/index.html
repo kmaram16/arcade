@@ -489,7 +489,7 @@ IMPL.wheel = (host)=>{
     a.forEach((name,i)=>{ const a0=(i*step-90)*Math.PI/180, a1=((i+1)*step-90)*Math.PI/180; const x0=100+95*Math.cos(a0),y0=100+95*Math.sin(a0),x1=100+95*Math.cos(a1),y1=100+95*Math.sin(a1); s+='<path d="M100,100 L'+x0+','+y0+' A95,95 0 0,1 '+x1+','+y1+' Z" fill="'+COL[i%COL.length]+'"/>'; const am=(a0+a1)/2; s+='<text x="'+(100+58*Math.cos(am))+'" y="'+(100+58*Math.sin(am))+'" fill="#111" font-size="11" font-weight="800" text-anchor="middle" transform="rotate('+((i+.5)*step)+' '+(100+58*Math.cos(am))+' '+(100+58*Math.sin(am))+')">'+name.slice(0,8)+'</text>'; });
     s+='</svg>'; svg.innerHTML=s; }
   names.addEventListener('input',()=>{save('teamnames',names.value);drawWheel();});
-  function spin(){ const a=arr(); if(!a.length)return; const win=Math.floor(Math.random()*a.length); const step=360/a.length; rot+=360*4+(360-(win*step+step/2)); svg.style.transform='rotate('+rot+'deg)'; out.textContent='...'; beep(500,.1); setTimeout(()=>{out.textContent='🎉 '+a[win];beep(900,.18);vibe(100);},3600); }
+  function spin(){ const a=arr(); if(!a.length)return; const win=Math.floor(Math.random()*a.length); const step=360/a.length; const targetMod=(360-(win*step+step/2))%360; const base=Math.ceil((rot+1)/360)*360; rot=base+360*4+targetMod; svg.style.transform='rotate('+rot+'deg)'; out.textContent='...'; beep(500,.1); setTimeout(()=>{out.textContent='🎉 '+a[win];beep(900,.18);vibe(100);},3600); }
   drawWheel();
   host.append(panel(lbl(L('Nombres (uno por línea):','Names (one per line):','Namen (einer pro Zeile):')),names),panel(wrap,out,h('button',{class:'btn big good',onclick:spin},'🎡 '+L('¡Girar!','Spin!','Drehen!'))));
 };
